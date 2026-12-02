@@ -193,7 +193,7 @@
   .export {
     position: fixed; inset: 0; z-index: 80;
     display: flex; align-items: center; justify-content: center;
-    padding: 26px 16px calc(26px + env(safe-area-inset-bottom));
+    padding: 74px 16px calc(26px + env(safe-area-inset-bottom));
     background: rgba(38, 32, 26, .58);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   }
@@ -207,7 +207,7 @@
   .export-preview {
     width: 100%; max-width: 400px; margin: 0 auto;
     overflow-y: auto; -webkit-overflow-scrolling: touch;
-    border-radius: 16px; background: var(--bg);
+    background: var(--bg);
     box-shadow: 0 18px 50px rgba(20, 15, 10, .3);
   }
   .export-preview canvas, .export-preview img { display: block; width: 100%; height: auto; }
@@ -219,7 +219,7 @@
     font-size: 12px; text-align: center; letter-spacing: .02em;
   }
   .export-close {
-    position: absolute; top: -12px; right: -4px; z-index: 2;
+    position: fixed; top: 18px; right: 18px; z-index: 2;
     width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
     background: rgba(255, 253, 249, .95); color: var(--soft);
     font-size: 16px; line-height: 34px; text-align: center;
@@ -3145,15 +3145,12 @@ async function buildCardCanvas(entry, opts) {
   const ctx = canvas.getContext('2d');
   ctx.scale(EXPORT_SCALE, EXPORT_SCALE);
 
-  roundRect(ctx, 0.5, 0.5, W - 1, H - 1, 18);
   ctx.fillStyle = '#fffdf9';
-  ctx.fill();
-  ctx.strokeStyle = '#e6dfd3';
-  ctx.lineWidth = 1;
-  ctx.stroke();
+  ctx.fillRect(0, 0, W, H);
 
   ctx.save();
-  roundRect(ctx, 1, 1, W - 2, H - 2, 17);
+  ctx.beginPath();
+  ctx.rect(1, 1, W - 2, H - 2);
   ctx.clip();
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
