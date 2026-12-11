@@ -140,20 +140,82 @@
       }
     });
   });
-  /* ---------- 首页：常见化合物分类筛选 ---------- */
+  /* ---------- 首页：常见化合物搜索 + 分类筛选 ---------- */
   var cmpTags = Array.prototype.slice.call(document.querySelectorAll('.cmp-tag'));
   var cmpItems = Array.prototype.slice.call(document.querySelectorAll('.cmp-item'));
+  var cmpSearch = document.getElementById('cmpSearch');
+  var cmpEmpty = document.getElementById('cmpEmpty');
+  var cmpGrid = document.querySelector('.cmp-grid');
+  var cmpCat = 'all';
+  cmpItems.forEach(function (item, i) { item.__idx = i; });
+
+  // 归一化：忽略大小写与空白，并把下标/上标数字还原为普通数字
+  var CMP_SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+  function cmpNorm(s) {
+    s = (s || '').toLowerCase().replace(/\s+/g, '');
+    return s.replace(/[\u2080-\u2089]/g, function (c) {
+      return String(c.charCodeAt(0) - 0x2080);
+    }).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, function (c) {
+      return CMP_SUP[c] || c;
+    });
+  }
+
+  function cmpKey(item) {
+    if (item.__cmpKey) return item.__cmpKey;
+    var href = item.getAttribute('href') || '';
+    var slug = href.split('/').pop().replace('.html', '');
+    var extra = (window.CMP_SEARCH && window.CMP_SEARCH[slug]) || '';
+    return (item.__cmpKey = cmpNorm((item.getAttribute('data-search') || '') + ' ' + extra));
+  }
+
+  /* 相关度：名称/化学式完全匹配优先，其次名称包含，最后才是正文提及 */
+  function cmpScore(item, q) {
+    if (!q) return 0;
+    var name = cmpNorm(item.querySelector('.ci-name').textContent);
+    var formula = cmpNorm(item.querySelector('.ci-formula').textContent);
+    var aka = cmpNorm(item.getAttribute('data-aka') || '');
+    var meta = cmpNorm(item.querySelector('.ci-meta').textContent);
+    if (name === q) return 100;
+    if (formula === q) return 95;
+    if (name.indexOf(q) === 0) return 88;
+    if (name.indexOf(q) !== -1) return 84;
+    if (aka && aka !== '—' && aka.indexOf(q) !== -1) return 80;
+    if (formula.indexOf(q) !== -1) return 70;
+    if (/[^\d.]/.test(q) && meta.indexOf(q) !== -1) return 60;
+    return cmpKey(item).indexOf(q) !== -1 ? 40 : 0;
+  }
+
+  function applyCmpFilter() {
+    var q = cmpNorm(cmpSearch && cmpSearch.value);
+    var shown = 0;
+    cmpItems.forEach(function (item) {
+      var okCat = cmpCat === 'all' || item.getAttribute('data-ccat') === cmpCat;
+      item.__score = cmpScore(item, q);
+      var ok = okCat && (!q || item.__score > 0);
+      item.classList.toggle('is-hidden', !ok);
+      if (ok) shown++;
+    });
+    if (cmpGrid) {
+      cmpItems.slice().sort(function (a, b) {
+        if (!q) return a.__idx - b.__idx;
+        return (b.__score - a.__score) || (a.__idx - b.__idx);
+      }).forEach(function (it) { cmpGrid.appendChild(it); });
+    }
+    if (cmpEmpty) cmpEmpty.hidden = shown > 0;
+  }
+
   if (cmpTags.length && cmpItems.length) {
     cmpTags.forEach(function (tag) {
       tag.addEventListener('click', function () {
-        var key = tag.getAttribute('data-ccat');
+        cmpCat = tag.getAttribute('data-ccat');
         cmpTags.forEach(function (t) { t.classList.toggle('active', t === tag); });
-        cmpItems.forEach(function (item) {
-          var ok = key === 'all' || item.getAttribute('data-ccat') === key;
-          item.classList.toggle('is-hidden', !ok);
-        });
+        applyCmpFilter();
       });
     });
+    if (cmpSearch) {
+      cmpSearch.addEventListener('input', applyCmpFilter);
+      cmpSearch.addEventListener('search', applyCmpFilter);
+    }
   }
 
   /* ---------- 元素详情页：点击方块显示并朗读读音 ---------- */

@@ -1400,3 +1400,30 @@ body[data-view="phone"] .ht-tip { display: none; }
   .eq-chev { top: 13px; right: 12px; }
   .eq-ph, .eq-list-sm { font-size: 12px; }
 }
+
+/* 常见化合物搜索框 */
+.cmp-search { margin: 16px 0 2px; }
+.cmp-search input {
+  width: 100%;
+  max-width: 430px;
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background: var(--card);
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.cmp-search input::placeholder { color: var(--faint); }
+.cmp-search input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(33, 92, 88, .12);
+}
+.cmp-empty { margin: 10px 2px 0; font-size: 12.5px; color: var(--faint); }
+
+@media (max-width: 620px) {
+  .cmp-search input { max-width: none; font-size: 13.5px; padding: 9px 15px; }
+}
