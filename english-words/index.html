@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a9442b">
+<meta name="description" content="以卡片形式阅读《单词的历史：英语词源漫谈》的 761 个词源故事，可离线使用。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="词源漫游">
 <title>词源漫游 · 单词的历史</title>
 <style>
   :root {
@@ -2624,6 +2630,25 @@ const STORE = 'word-roam-got-v1';
     const b = document.createElement('base');
     b.href = p + '/';
     document.head.appendChild(b);
+  }
+})();
+/* PWA：注入 manifest / 图标，并注册 Service Worker */
+(function () {
+  const base = document.baseURI;
+  const addLink = (rel, href, extra) => {
+    const el = document.createElement('link');
+    el.rel = rel;
+    el.href = href;
+    if (extra) Object.keys(extra).forEach((k) => { el[k] = extra[k]; });
+    document.head.appendChild(el);
+  };
+  addLink('manifest', new URL('manifest.webmanifest', base).href);
+  addLink('icon', new URL('icons/icon-192.png', base).href, { sizes: '192x192', type: 'image/png' });
+  addLink('apple-touch-icon', new URL('icons/apple-touch-icon-180.png', base).href);
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(new URL('sw.js', base).href).catch(() => {});
+    });
   }
 })();
 let got = new Set();
