@@ -140,4 +140,54 @@
       }
     });
   });
+  /* ---------- 首页：常见化合物分类筛选 ---------- */
+  var cmpTags = Array.prototype.slice.call(document.querySelectorAll('.cmp-tag'));
+  var cmpItems = Array.prototype.slice.call(document.querySelectorAll('.cmp-item'));
+  if (cmpTags.length && cmpItems.length) {
+    cmpTags.forEach(function (tag) {
+      tag.addEventListener('click', function () {
+        var key = tag.getAttribute('data-ccat');
+        cmpTags.forEach(function (t) { t.classList.toggle('active', t === tag); });
+        cmpItems.forEach(function (item) {
+          var ok = key === 'all' || item.getAttribute('data-ccat') === key;
+          item.classList.toggle('is-hidden', !ok);
+        });
+      });
+    });
+  }
+
+  /* ---------- 元素详情页：点击方块显示并朗读读音 ---------- */
+  var heroTile = document.querySelector('.hero-tile[aria-label]');
+  if (heroTile) {
+    heroTile.addEventListener('click', function () {
+      var zh = heroTile.querySelector('.ht-zh');
+      var on = heroTile.classList.toggle('py-on');
+      var py = heroTile.querySelector('.ht-py');
+      if (py) py.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (window.speechSynthesis && zh) {
+        try {
+          window.speechSynthesis.cancel();
+          var utter = new SpeechSynthesisUtterance(zh.textContent);
+          utter.lang = 'zh-CN';
+          utter.rate = 0.75;
+          window.speechSynthesis.speak(utter);
+        } catch (err) { /* 不支持语音时仅显示读音 */ }
+      }
+    });
+  }
+
+  /* ---------- 元素详情页：整行跳转化合物页 ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('tr[data-href]'), function (tr) {
+    function go() { window.location.href = tr.getAttribute('data-href'); }
+    tr.addEventListener('click', function (e) {
+      if (e.target.closest && e.target.closest('a')) return;
+      go();
+    });
+    tr.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        go();
+      }
+    });
+  });
 })();
