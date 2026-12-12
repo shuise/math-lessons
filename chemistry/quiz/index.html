@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<title>随堂测试 · 化学基础知识</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=2">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="../assets/quiz.css">
+</head>
+<body class="quiz-page" data-mode="test">
+<main class="quiz-wrap">
+  <header class="quiz-hero">
+    <a class="quiz-back" id="qzBack" href="../index.html">← 返回来源页</a>
+    <p class="quiz-eyebrow">CLASS QUIZ · 随堂测试</p>
+    <h1 class="quiz-title">随堂测试</h1>
+    <p class="quiz-sub" id="qzSub">正在根据本页内容准备 20 道选择题…</p>
+  </header>
+
+  <div class="quiz-progress">
+    <div class="quiz-progress-line">
+      <span>已答 <b id="qzAnswered">0</b> / <span id="qzTotal">20</span></span>
+      <span>答对 <b id="qzCorrect">0</b></span>
+      <span>错题库 <b id="qzWrong">0</b></span>
+      <span class="quiz-progress-note" id="qzNote"></span>
+    </div>
+    <div class="qz-bar"><i id="qzBar"></i></div>
+  </div>
+
+  <div class="qz-empty" id="qzError" hidden>
+    <h2>题库加载失败</h2>
+    <p id="qzErrorText">请确认通过本地服务器打开本站，并已生成 chemistry/bank 题库。</p>
+    <div class="qz-empty-actions">
+      <a class="qz-btn primary" href="../index.html">返回首页</a>
+      <a class="qz-btn" href="../bank/index.html">打开题库</a>
+    </div>
+  </div>
+
+  <div class="qz-done" id="qzDone" hidden>
+    <h2>本轮完成</h2>
+    <p id="qzDoneText"></p>
+    <div class="qz-done-actions">
+      <button type="button" class="qz-btn primary" id="qzAgain">再测一次</button>
+      <a class="qz-btn" id="qzWrongLink" href="wrong.html">查看错题库</a>
+      <a class="qz-btn" id="qzBack2" href="../index.html">返回来源页</a>
+    </div>
+  </div>
+
+  <div class="qz-list" id="qzList"></div>
+</main>
+<noscript>本页面需要启用 JavaScript 才能作答。</noscript>
+<script src="app.js" defer></script>
+</body>
+</html>
