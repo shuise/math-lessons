@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>数学课程</title>
+<title>初高中课件</title>
 <link rel="icon" type="image/png" href="lessons/lib/logo.png">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -53,6 +53,10 @@
   }
   .entry:active { background: #f6f7f9; }
   @media (hover: hover) { .entry:hover { background: #f6f7f9; } }
+  /* 科目色：底边框区分学科 */
+  .entry.math { border-bottom-color: rgba(26, 115, 232, .34); }
+  .entry.chem { border-bottom-color: rgba(176, 90, 51, .42); }
+  .entry.eng  { border-bottom-color: rgba(108, 92, 231, .42); }
   .entry-icon {
     flex: none;
     width: 44px;
@@ -95,28 +99,28 @@
 
   <div class="logo">
     <img src="lessons/lib/logo-o.png" alt="数学课程 logo">
-    <h1>数学课程</h1>
+    <h1>初高中课件</h1>
   </div>
 
   <nav class="entries">
-    <a class="entry" href="self-learning/index.html">
-      <span class="entry-icon" style="background:#e67e22;">初</span>
+    <a class="entry math" href="self-learning/index.html">
+      <span class="entry-icon" style="background:#2ea043;">数</span>
       <span class="entry-text">
-        <span class="t">初中课件</span><br>
+        <span class="t">初中数学 课件</span><br>
         <span class="d">数与式、方程、函数、三角形、圆等</span>
       </span>
       <span class="entry-arrow">›</span>
     </a>
-    <a class="entry" href="lessons/index.html">
-      <span class="entry-icon" style="background:#1a73e8;">高</span>
+    <a class="entry math" href="lessons/index.html">
+      <span class="entry-icon" style="background:#2ea043;">数</span>
       <span class="entry-text">
-        <span class="t">高中课件</span><br>
+        <span class="t">高中数学 课件</span><br>
         <span class="d">集合、函数、向量、圆锥曲线等</span>
       </span>
       <span class="entry-arrow">›</span>
     </a>
-    <a class="entry" href="specials/index.html">
-      <span class="entry-icon" style="background:#cd0000;">专</span>
+    <a class="entry math" href="specials/index.html">
+      <span class="entry-icon" style="background:#2ea043;">数</span>
       <span class="entry-text">
         <span class="t">数学专题</span><br>
         <span class="d">特殊的知识点讲解，独立成篇。</span>
@@ -131,28 +135,42 @@
       </span>
       <span class="entry-arrow">›</span>
     </a> -->
-    <a class="entry" href="textbooks/index.html">
-      <span class="entry-icon" style="background:#8e44ad;">书</span>
+    <a class="entry math" href="textbooks/index.html">
+      <span class="entry-icon" style="background:#2ea043;">数</span>
       <span class="entry-text">
         <span class="t">书籍</span><br>
         <span class="d">数学教材学习摘要与参考汇总</span>
       </span>
       <span class="entry-arrow">›</span>
     </a>
-    <a class="entry" href="game/index.html">
-      <span class="entry-icon" style="background:#2ea043;">玩</span>
+    <a class="entry math" href="game/index.html">
+      <span class="entry-icon" style="background:#2ea043;">数</span>
       <span class="entry-text">
         <span class="t">数学游戏</span><br>
         <span class="d">在游戏中锻炼计算与思维</span>
       </span>
       <span class="entry-arrow">›</span>
     </a>
-  </nav>
 
-  <p class="notice">
-    <img src="wechat.png" alt="数学讨论群" style="width: 240px;"> <br>
-       声明：课件内容可能存在错误，如发现问题请及时反馈。
-  </p>
+
+    <a class="entry chem" href="chemistry/index.html">
+      <span class="entry-icon" style="background:#b05a33;">化</span>
+      <span class="entry-text">
+        <span class="t">高中化学 元素周期表与常见化合物</span><br>
+        <span class="d">元素周期表、常见化合物与反应</span>
+      </span>
+      <span class="entry-arrow">›</span>
+    </a>
+    <a class="entry eng" href="english-words/index.html">
+      <span class="entry-icon" style="background:#6c5ce7;">英</span>
+      <span class="entry-text">
+        <span class="t">高中英文 词源故事</span><br>
+        <span class="d">英语单词学习与记忆</span>
+      </span>
+      <span class="entry-arrow">›</span>
+    </a>
+    
+  </nav>
 
 </div>
 <script src="./specials/dt.js"></script>

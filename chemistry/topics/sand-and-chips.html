@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<title>沙子与芯片 · 专题 · 化学基础知识</title>
+<meta name="description" content="从 SiO₂ 到高纯硅、单晶硅片，再到光刻与刻蚀：沙子如何经过一连串化学反应变成芯片。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="icon" type="image/png" href="../assets/favicon.png?v=2">
+<link rel="apple-touch-icon" href="../assets/favicon.png?v=2">
+</head>
+<body class="detail">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="crumb"><b>专题</b> · 08 / 08</span>
+    <nav class="top-pn" aria-label="返回"><a href="../index.html#topics">专题列表</a></nav>
+  </div>
+</header>
+
+<main class="page">
+  <header class="doc-head">
+    <p class="eyebrow">Topic 08 · 沙与硅</p>
+    <h1>沙子与芯片</h1>
+    <p class="doc-lede">芯片的原料是沙子，但沙子到芯片之间隔着一连串化学反应：还原、氯化、精馏、氢还原、单晶生长、氧化、光刻、刻蚀。每一道工序，都是课本上某个反应在工业尺度上的放大。</p>
+  </header>
+
+  <section class="card doc" aria-label="专题内容">
+    <div class="card-head"><h2>从沙粒到晶体管</h2><span class="tag">Materials</span></div>
+    <div class="doc-body">
+
+      <h3>1. 沙子是什么</h3>
+      <ul>
+        <li>普通沙子的主要成分是<b>二氧化硅</b>（SiO<sub>2</sub>），即石英，通常还混有铁、铝、钙的氧化物与长石、云母碎屑。</li>
+        <li>硅在地壳中的丰度仅次于氧，但自然界几乎没有游离态硅——它总是以氧化物的形式存在，因为 Si—O 键非常牢固。</li>
+        <li>芯片用的不是“沙子”，而是纯度达到 <b>99.9999999%</b>（俗称 9N）以上的电子级硅，杂质要控制在十亿分之一量级。</li>
+      </ul>
+
+      <h3>2. 第一步：把硅从氧手里“抢”出来</h3>
+      <div class="eq">SiO<sub>2</sub> + 2C <span style="font-family:var(--sans)">—高温电炉→</span> Si + 2CO↑</div>
+      <ul>
+        <li>在电弧炉中用焦炭还原石英砂，得到纯度约 98%～99% 的<b>粗硅</b>（冶金级硅）。</li>
+        <li>这一步的本质是碳夺走氧：碳的还原性强于硅，高温下把硅从其氧化物中置换出来。</li>
+        <li>粗硅还远不能做芯片，需要进一步提纯。</li>
+      </ul>
+
+      <h3>3. 第二步：氯化 — 精馏 — 氢还原</h3>
+      <div class="eq">
+        Si + 2Cl<sub>2</sub> → SiCl<sub>4</sub>（约 400～500 ℃）<br>
+        SiCl<sub>4</sub> + 2H<sub>2</sub> → Si + 4HCl（约 1100 ℃，西门子法）
+      </div>
+      <ul>
+        <li>先让粗硅与氯气反应生成四氯化硅，利用各氯化物沸点不同，通过<b>分馏</b>把铁、硼等杂质的氯化物分离出去。</li>
+        <li>再把纯净的 SiCl<sub>4</sub> 与氢气在高温下反应，硅沉积在细硅芯上，得到<b>多晶硅</b>。</li>
+        <li>工业上也用三氯氢硅（SiHCl<sub>3</sub>）路线：Si + 3HCl → SiHCl<sub>3</sub> + H<sub>2</sub>，再氢还原。</li>
+        <li>提纯的原理始终是“转化成可分离的化合物 → 分离 → 还原回单质”，与粗盐提纯的思路一致。</li>
+      </ul>
+
+      <h3>4. 第三步：长成单晶，切成硅片</h3>
+      <ul>
+        <li><b>直拉法（CZ）</b>：把多晶硅在石英坩埚中熔化，籽晶插入熔体后缓慢旋转上提，长成一根圆柱形单晶硅锭。</li>
+        <li>单晶的原子排列整齐，导电性能可控；多晶硅存在晶界，无法直接做高性能器件。</li>
+        <li>硅锭经切割、倒角、研磨、化学机械抛光，得到厚约 0.7 mm 的硅片，主流尺寸为 12 英寸（300 mm）。</li>
+        <li>硅片表面要求达到原子级平整，任何颗粒与金属离子污染都会使器件失效。</li>
+      </ul>
+
+      <h3>5. 第四步：让硅“有性格”——掺杂与氧化</h3>
+      <ul>
+        <li><b>掺杂</b>：向硅中引入微量第ⅤA 族元素（如 P、As）得到 N 型半导体；引入第ⅢA 族元素（如 B）得到 P 型半导体。</li>
+        <li>N 型与 P 型接触形成 PN 结，是二极管、三极管与几乎所有芯片的基本结构。</li>
+        <li><b>热氧化</b>：Si + O<sub>2</sub> <span style="font-family:var(--sans)">—高温→</span> SiO<sub>2</sub>，在硅表面生成致密的二氧化硅绝缘层，用作栅氧化层与掩蔽层。</li>
+        <li>二氧化硅能与氢氟酸反应，这正是刻蚀工艺的化学基础。</li>
+      </ul>
+
+      <h3>6. 第五步：光刻与刻蚀</h3>
+      <table>
+        <thead>
+          <tr><th scope="col">工序</th><th scope="col">做什么</th><th scope="col">化学要点</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>涂胶</td><td>在硅片上旋涂光刻胶</td><td>光刻胶是高分子，受光后溶解度改变</td></tr>
+          <tr><td>曝光</td><td>用紫外光透过掩模照射</td><td>光引发化学变化，形成潜影</td></tr>
+          <tr><td>显影</td><td>用碱性溶液溶去曝光（或未曝光）部分</td><td>酸碱反应控制溶解选择性</td></tr>
+          <tr><td>刻蚀</td><td>把图形转移到 SiO<sub>2</sub> 或硅上</td><td>SiO<sub>2</sub> + 4HF → SiF<sub>4</sub>↑ + 2H<sub>2</sub>O；干法用含氟等离子体</td></tr>
+          <tr><td>去胶与沉积</td><td>除去光刻胶，再沉积金属或绝缘层</td><td>等离子体灰化、化学气相沉积</td></tr>
+        </tbody>
+      </table>
+      <div class="eq">SiO<sub>2</sub> + 4HF → SiF<sub>4</sub>↑ + 2H<sub>2</sub>O</div>
+      <ul>
+        <li>一枚芯片要重复上述流程数十次，逐层堆叠出晶体管与互连线。</li>
+        <li>光刻分辨率决定制程节点，因此光源波长、光刻胶化学与刻蚀选择性都在不断改进。</li>
+      </ul>
+
+      <h3>7. 为什么偏偏选硅</h3>
+      <ul>
+        <li><b>来源广</b>：地壳中含量第二，原料便宜。</li>
+        <li><b>氧化物稳定且致密</b>：SiO<sub>2</sub> 能直接生长在硅表面作绝缘层，这是其他半导体难以复制的优势。</li>
+        <li><b>能带合适</b>：禁带宽度约 1.12 eV，可在较高温度下稳定工作。</li>
+        <li><b>工艺成熟</b>：掺杂、氧化、光刻、刻蚀的整套化学与装备体系已高度完善。</li>
+      </ul>
+
+      <h3>8. 芯片背后的化学代价</h3>
+      <ul>
+        <li>生产过程大量使用电子特气（SiH<sub>4</sub>、NF<sub>3</sub>、Cl<sub>2</sub>）与高纯试剂，多为易燃、有毒或腐蚀性物质，需严格安全管理。</li>
+        <li>含氟废水、废酸与有机废液必须分类处理，氢氟酸废液尤其危险（会侵蚀骨骼）。</li>
+        <li>硅片与化学品的纯度提升，本质上是分离与提纯技术的进步——这正是化学工程的核心问题之一。</li>
+      </ul>
+
+      <div class="kp"><p><b>一句话总结：</b>沙子变芯片，就是把“氧化物中的硅”一步步变成“纯度极高、结构整齐、图形精确”的单质硅：碳还原得粗硅，氯化精馏去杂质，氢还原得纯硅，直拉成单晶，再用氧化、光刻与刻蚀把电路“印”上去。</p></div>
+    </div>
+  </section>
+
+  <nav class="doc-nav" aria-label="同栏目导航">
+    <a class="prev" href="origin-of-gold.html"><span class="n-label">上一篇</span><span class="n-name">金的来源探究</span></a>
+    <span class="n-empty">已是最后一篇</span>
+  </nav>
+
+  <div class="back-home"><a href="../index.html#topics">← 返回专题列表</a></div>
+
+  <footer class="page-foot">
+    <span>本页为课件之外的补充整理 · 《化学基础知识》</span>
+  </footer>
+</main>
+<script src="../assets/app.js"></script>
+<script src="../dt.js"></script>
+</body>
+</html>

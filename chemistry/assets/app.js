@@ -252,4 +252,17 @@
       }
     });
   });
+  /* ---------- 首页：手风琴板块，按锚点自动展开 ---------- */
+  function openHashSection() {
+    var id = (location.hash || '').replace('#', '');
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (el && el.tagName === 'DETAILS' && !el.open) {
+      el.open = true;
+      setTimeout(function () { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+    }
+  }
+  openHashSection();
+  window.addEventListener('hashchange', openHashSection);
+
 })();
