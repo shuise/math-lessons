@@ -1427,3 +1427,34 @@ body[data-view="phone"] .ht-tip { display: none; }
 @media (max-width: 620px) {
   .cmp-search input { max-width: none; font-size: 13.5px; padding: 9px 15px; }
 }
+
+/* ---------- 常见应用（性质末尾突出）与反应应用 ---------- */
+.use-box {
+  margin-top: 16px;
+  padding: 15px 17px 16px;
+  border: 1px solid rgba(176, 90, 51, .26);
+  border-left: 3px solid var(--copper);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f9ece4, #fdf8f1);
+  box-shadow: 0 8px 20px rgba(176, 90, 51, .08);
+}
+.use-box-label {
+  margin: 0 0 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  color: var(--copper);
+}
+.use-box-text { margin: 0; font-size: 13.5px; line-height: 1.78; color: #3a3128; }
+.eq-use {
+  margin: 0;
+  padding-left: 11px;
+  border-left: 2px solid var(--copper);
+  font-size: 13px;
+  line-height: 1.78;
+  color: #3a3128;
+}
+@media (max-width: 620px) {
+  .use-box { padding: 13px 14px; }
+  .use-box-text, .eq-use { font-size: 12.5px; }
+}
