@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>三杯茶话 · 无注册群聊</title>
 <style>
   :root {
@@ -76,7 +76,7 @@
   .avatar-pick:active { background: #e8e8e8; }
   .avatars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 0; }
   .avatars button {
-    aspect-ratio: 1; border: 1px solid transparent; background: #f2f2f2; border-radius: 6px;
+    aspect-ratio: 1; min-height: 32px; border: 1px solid transparent; background: #f2f2f2; border-radius: 6px;
     font-size: 19px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0;
   }
   .avatars button.is-on { border-color: var(--accent); background: var(--accent-soft); }
@@ -181,6 +181,12 @@
     font-size: 12px; padding: 4px 10px; border-radius: 14px; flex: none;
   }
   .tool:active { background: #f0f0f0; }
+  /* 邀请茶博士：主操作，比普通小工具更大更醒目 */
+  .tool.hero {
+    font-size: 14px; font-weight: 600; padding: 8px 18px; border-radius: 18px;
+    color: #06a050; background: var(--accent-soft); border-color: #cbeedb;
+  }
+  .tool.hero:active { background: #d9f4e5; }
   .comp-row { display: flex; gap: 6px; align-items: flex-end; }
   .comp-row textarea {
     flex: 1; min-width: 0; resize: none; border: none; border-radius: 4px;
@@ -193,13 +199,25 @@
   }
   .send-btn:active { background: #06ad56; }
   .send-btn:disabled { opacity: .45; }
+  .mic-btn {
+    flex: none; width: 40px; height: 40px; border-radius: 4px;
+    border: .5px solid #e0e0e0; background: #fff; color: #666;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .mic-btn svg { width: 21px; height: 21px; display: block; }
+  .mic-btn:active { background: #efefef; }
+  .mic-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; animation: micpulse 1.2s infinite; }
+  @keyframes micpulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(7,193,96,.35); }
+    50% { box-shadow: 0 0 0 6px rgba(7,193,96,0); }
+  }
 
   /* ---------- 弹层 ---------- */
-  .modal { position: fixed; inset: 0; display: none; z-index: 50; }
+  .modal { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: none; z-index: 50; }
   .modal.is-on { display: block; }
-  .modal .mask { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+  .modal .mask { position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: rgba(0,0,0,.45); }
   .sheet {
-    position: absolute; left: 0; right: 0; bottom: 0; max-height: 86dvh; overflow-y: auto;
+    position: absolute; left: 0; right: 0; bottom: 0; max-height: 86vh; max-height: 86dvh; overflow-y: auto;
     background: #f7f7f7; border-radius: 12px 12px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
     animation: up .18s ease-out;
   }
@@ -218,6 +236,7 @@
     border: none; padding: 0; margin: 0 0 12px; user-select: all;
     white-space: normal; word-break: break-all; text-align: center;
   }
+  .link-box.warn { color: var(--warn); }
   .member { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: .5px solid #e6e6e6; }
   .member:last-child { border-bottom: none; }
   .member .nm { flex: 1; min-width: 0; font-size: 15px; }
@@ -244,7 +263,7 @@
   }
   #toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
-  #lightbox { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; padding: 16px; }
+  #lightbox { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 90; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; padding: 16px; }
   #lightbox.is-on { display: flex; }
   #lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
 
@@ -337,10 +356,16 @@
 
   <div class="composer">
     <div class="comp-tools">
-      <button class="tool" id="toolInviteAI">🤖 邀请茶博士</button>
-      <button class="tool" id="toolExport">📄 消息导出</button>
+      <button class="tool hero" id="toolInviteAI">🤖 邀请茶博士</button>
     </div>
     <div class="comp-row">
+      <button class="mic-btn" id="micBtn" type="button" aria-label="语音输入" title="语音输入">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"></path>
+          <path d="M5 11a7 7 0 0 0 14 0"></path>
+          <path d="M12 18v3"></path>
+        </svg>
+      </button>
       <textarea id="msgInput" rows="1" placeholder="说点什么…"></textarea>
       <button class="send-btn" id="sendBtn" disabled>发送</button>
     </div>
@@ -415,6 +440,11 @@
         <span class="val" id="menuBotState">茶博士</span>
         <span class="arr">›</span>
       </button>
+      <button class="menu-item" id="menuExport">
+        <span class="grow">导出聊天记录</span>
+        <span class="val" id="menuExportVal">MD</span>
+        <span class="arr">›</span>
+      </button>
     </div>
     <button class="btn danger" id="leaveGroup" style="width:100%">退出群组</button>
   </div>
@@ -465,6 +495,7 @@
     joinedNames: {},     // 本次进群出现过的名字，用于区分"加入"和"重新连接"
     history: [],
     rendered: {},        // 已渲染消息 id
+    myIds: {},           // 自己发出的消息 id，用于重载后仍能区分左右
     connected: false,
     everConnected: false, // 是否成功连上过，用于区分"正在连接"和"真的中断"
     missingTimer: null,   // 群主不在线后的接管计时
@@ -496,6 +527,74 @@
     try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
   }
   function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+  /* ---------- 聊天记录本地保存 ---------- */
+  function historyKey(code) { return 'talk.history.' + code; }
+  function myIdsKey(code) { return 'talk.myids.' + code; }
+
+  function loadMyIds(code) {
+    var arr = load(myIdsKey(code), []);
+    var map = {};
+    if (Array.isArray(arr)) arr.forEach(function (id) { if (id) map[id] = 1; });
+    return map;
+  }
+
+  function markMine(id) {
+    if (!id) return;
+    state.myIds[id] = 1;
+    var keys = Object.keys(state.myIds);
+    if (keys.length > 300) delete state.myIds[keys[0]];
+    saveHistory();
+  }
+
+  function loadHistory(code) {
+    var arr = load(historyKey(code), []);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (m) { return m && m.id && m.kind; }).slice(-MAX_HISTORY);
+  }
+
+  // 本地记录写入：按群号隔离；超出空间时优先保留最近的文字消息
+  var historyTimer = null;
+  function writeHistory() {
+    if (!state.code) return;
+    var budget = 2200000, total = 0, out = [];
+    for (var i = state.history.length - 1; i >= 0 && out.length < 120; i--) {
+      var size = JSON.stringify(state.history[i]).length;
+      if (total + size > budget) break;
+      total += size;
+      out.unshift(state.history[i]);
+    }
+    try {
+      localStorage.setItem(historyKey(state.code), JSON.stringify(out));
+      localStorage.setItem(myIdsKey(state.code), JSON.stringify(Object.keys(state.myIds).slice(-300)));
+    } catch (e) {
+      try {
+        var lean = out.filter(function (m) { return m.kind !== 'image'; }).slice(-60);
+        localStorage.setItem(historyKey(state.code), JSON.stringify(lean));
+      } catch (e2) {
+        drop(historyKey(state.code));
+      }
+    }
+  }
+  function saveHistory() {
+    if (!state.code) return;
+    clearTimeout(historyTimer);
+    historyTimer = setTimeout(writeHistory, 400);
+  }
+
+  // 本地记录与群主下发的记录合并：按 id 去重、按时间排序
+  function mergeHistory(local, remote) {
+    var map = {}, order = [];
+    function add(m) {
+      if (!m || !m.id || !m.kind) return;
+      if (!map[m.id]) order.push(m.id);
+      map[m.id] = m;
+    }
+    (local || []).forEach(add);
+    (remote || []).forEach(add);
+    order.sort(function (a, b) { return (map[a].ts || 0) - (map[b].ts || 0); });
+    return order.map(function (id) { return map[id]; }).slice(-MAX_HISTORY);
+  }
 
   var toastTimer = null;
   function toast(text) {
@@ -564,6 +663,27 @@
   /* ================= 屏幕切换 ================= */
   function show(id) {
     $$('.screen').forEach(function (s) { s.classList.toggle('is-on', s.id === id); });
+    fitViewport();
+  }
+
+  // 移动端键盘弹出后把聊天区钉在可视区域内，输入框不被键盘遮挡
+  function fitViewport() {
+    var chat = $('#screenChat');
+    if (!chat) return;
+    var vv = window.visualViewport;
+    if (!vv || !chat.classList.contains('is-on')) {
+      chat.style.height = '';
+      chat.style.transform = '';
+      return;
+    }
+    var shrink = window.innerHeight - vv.height - (vv.offsetTop || 0);
+    if (shrink > 120) {
+      chat.style.height = vv.height + 'px';
+      chat.style.transform = 'translateY(' + (vv.offsetTop || 0) + 'px)';
+    } else {
+      chat.style.height = '';
+      chat.style.transform = '';
+    }
   }
 
   /* ================= 身份 ================= */
@@ -656,9 +776,14 @@
 
   /* ================= 网络层（PeerJS） ================= */
   function peerId(code) { return HOST_PREFIX + code.toLowerCase(); }
+  // 邀请链接以服务器地址为基准构建：file:// 打开时无法生成可分享链接
+  function serverBase() {
+    if (!/^https?:$/.test(location.protocol)) return '';
+    return location.origin + location.pathname;
+  }
   function inviteLink(code) {
-    var base = location.href.split('?')[0].split('#')[0];
-    return base + '?code=' + encodeURIComponent(code);
+    var base = serverBase();
+    return base ? base + '?code=' + encodeURIComponent(code) : '';
   }
 
   function destroyPeer() {
@@ -1070,11 +1195,12 @@
         state.bot.name = (d.bot && d.bot.name) || state.bot.name;
         syncInviteBtn();
         state.botEnabled = !!(d.bot && d.bot.enabled);
-        state.history = (d.history || []).slice(-MAX_HISTORY);
+        state.history = mergeHistory(state.history, (d.history || []).slice(-MAX_HISTORY));
         state.rendered = {};
         $('#msgList').innerHTML = '';
         state.history.forEach(function (m) { renderMsg(m); });
         scrollBottom(true);
+        saveHistory();
         setConn(true, '在线 ' + memberList().length + ' 人');
         addSystem('已连接 · 成员 · 在线 ' + memberList().length + ' 人');
         flushOutbox();
@@ -1349,6 +1475,7 @@
     if (state.history.length > MAX_HISTORY) state.history.shift();
     renderMsg(msg);
     scrollBottom(false);
+    saveHistory();
   }
 
   // 收到未在名单里的成员消息时补进列表，避免在线人数对不上
@@ -1372,6 +1499,7 @@
       scrollBottom(false);
     }
     broadcast({ t: 'msg', msg: msg });
+    saveHistory();
   }
 
   function addSystem(text) {
@@ -1379,6 +1507,7 @@
     state.history.push(m);
     renderMsg(m);
     scrollBottom(false);
+    saveHistory();
     if (state.role === 'host') broadcast({ t: 'sys', text: m.text });
   }
 
@@ -1400,7 +1529,8 @@
       list.appendChild(s);
       return;
     }
-    var mine = m.pid && state.peer && m.pid === state.peer.id && m.kind !== 'bot';
+    var mine = (m.pid && state.peer && m.pid === state.peer.id && m.kind !== 'bot') ||
+      (!!state.myIds[m.id] && m.kind !== 'bot');
     var row = document.createElement('div');
     row.className = 'msg' + (mine ? ' self' : '');
 
@@ -1491,6 +1621,7 @@
   }
 
   function sendOut(msg) {
+    markMine(msg.id);
     if (state.role === 'host') {
       msg.pid = peerId(state.code);
       deliver(msg, true);
@@ -1763,7 +1894,10 @@
 
   function openInvite() {
     $('#inviteCode').textContent = state.code;
-    $('#inviteLink').textContent = inviteLink(state.code);
+    var link = inviteLink(state.code);
+    var box = $('#inviteLink');
+    box.textContent = link || '当前页面未通过服务器打开，邀请链接不可分享';
+    box.classList.toggle('warn', !link);
     openModal('modalInvite');
   }
 
@@ -1841,7 +1975,8 @@
   /* ================= 进入 / 离开 ================= */
   function enterChat(code) {
     state.code = code;
-    state.history = [];
+    state.history = loadHistory(code);
+    state.myIds = loadMyIds(code);
     state.rendered = {};
     state.members = {};
     state.joinedNames = {};
@@ -1861,6 +1996,7 @@
     state.bot.model = 'deepseek-chat';
     state.bot.name = '茶博士';
     $('#msgList').innerHTML = '';
+    state.history.forEach(function (m) { renderMsg(m); });
     $('#typingTip').classList.remove('is-on');
     $('#connBanner').classList.remove('is-on');
     $('#chatTitle').textContent = '无注册群聊';
@@ -1881,6 +2017,16 @@
 
     show('screenChat');
     save('talk.last', { code: code });
+    scrollBottom(true);
+    // 部分老旧内置浏览器不支持 WebRTC，直接给出明确提示，避免一直转圈
+    if (!(window.RTCPeerConnection || window.webkitRTCPeerConnection)) {
+      setConn(false, '当前浏览器不支持实时聊天');
+      $('#connBanner').classList.add('is-on');
+      $('#connBanner').textContent = '当前浏览器不支持实时聊天，请更换浏览器';
+      updateSendState();
+      renderMembersModal();
+      return;
+    }
     if (state.role === 'host') {
       startHost(code);
     } else {
@@ -1890,6 +2036,7 @@
   }
 
   function leaveToIdentity(msg) {
+    stopVoice();
     destroyPeer();
     state.code = '';
     state.role = '';
@@ -1900,6 +2047,9 @@
 
   function leaveGroup() {
     state.leaving = true;
+    stopVoice();
+    clearTimeout(historyTimer);
+    writeHistory();
     if (state.role === 'host') {
       broadcast({ t: 'bye' });
       var others = Object.keys(state.conns).length;
@@ -1925,6 +2075,53 @@
     var ta = $('#msgInput');
     ta.style.height = 'auto';
     ta.style.height = Math.min(120, Math.max(40, ta.scrollHeight)) + 'px';
+  }
+
+  /* ================= 语音输入 ================= */
+  var recog = null, recogOn = false;
+  function speechEngine() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+
+  function setMic(on) {
+    recogOn = !!on;
+    var b = $('#micBtn');
+    if (b) b.classList.toggle('on', !!on);
+  }
+
+  function stopVoice() {
+    setMic(false);
+    if (recog) { try { recog.stop(); } catch (e) {} }
+  }
+
+  function toggleVoice() {
+    var SR = speechEngine();
+    if (!SR) { toast('当前浏览器不支持语音输入'); return; }
+    if (recogOn) { stopVoice(); return; }
+
+    var baseText = $('#msgInput').value;
+    recog = new SR();
+    recog.lang = 'zh-CN';
+    recog.interimResults = true;
+    recog.continuous = false;
+
+    recog.onstart = function () { setMic(true); };
+    recog.onresult = function (e) {
+      var text = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i] && e.results[i][0]) text += e.results[i][0].transcript;
+      }
+      if (!text) return;
+      $('#msgInput').value = baseText ? baseText.replace(/\s*$/, ' ') + text : text;
+      autoGrow();
+    };
+    recog.onerror = function (e) {
+      setMic(false);
+      var err = e && e.error;
+      if (err === 'not-allowed' || err === 'service-not-allowed') toast('请允许使用麦克风');
+      else if (err === 'network') toast('语音服务不可用，请检查网络');
+      else if (err !== 'no-speech' && err !== 'aborted') toast('语音识别失败');
+    };
+    recog.onend = function () { setMic(false); };
+    try { recog.start(); } catch (e) { toast('语音输入启动失败'); }
   }
 
   function bind() {
@@ -1965,7 +2162,11 @@
       var mine = load('talk.mygroup', null);
       var gone = (mine && mine.code) || state.code;
       drop('talk.mygroup');
-      if (gone) drop('talk.bot.' + gone);
+      if (gone) {
+        drop('talk.bot.' + gone);
+        drop(historyKey(gone));
+        drop(myIdsKey(gone));
+      }
       drop('talk.last');
       enterHome();
       toast('已解散');
@@ -2014,7 +2215,8 @@
     $('#menuBot').addEventListener('click', function () { closeModal('modalMenu'); openBot(); });
 
     $('#copyAll').addEventListener('click', function () {
-      copyText('群组邀请码：' + state.code + '\n邀请链接：' + inviteLink(state.code));
+      var link = inviteLink(state.code);
+      copyText(link ? ('群组邀请码：' + state.code + '\n邀请链接：' + link) : ('群组邀请码：' + state.code));
     });
 
     $('#saveBot').addEventListener('click', function () {
@@ -2052,7 +2254,11 @@
     });
 
     $('#toolInviteAI').addEventListener('click', inviteAI);
-    $('#toolExport').addEventListener('click', exportMessages);
+    $('#menuExport').addEventListener('click', function () {
+      closeModal('modalMenu');
+      exportMessages();
+    });
+    $('#micBtn').addEventListener('click', toggleVoice);
 
     $('#sendBtn').addEventListener('click', sendText);
     var ta = $('#msgInput');
@@ -2084,11 +2290,24 @@
     window.addEventListener('beforeunload', function () {
       // 刷新/关页不主动广播 bye：否则成员会立刻抢群主，和正在重连的群主撞成两个群
       if (state.role === 'host' && state.leaving) broadcast({ t: 'bye' });
+      clearTimeout(historyTimer);
+      writeHistory();
+    });
+    // iOS 上 pagehide 比 beforeunload 更可靠，确保最后一条记录落盘
+    window.addEventListener('pagehide', function () {
+      clearTimeout(historyTimer);
+      writeHistory();
     });
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') wakeUp();
+      else stopVoice();
     });
     window.addEventListener('online', wakeUp);
+    window.addEventListener('resize', fitViewport);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', fitViewport);
+      window.visualViewport.addEventListener('scroll', fitViewport);
+    }
   }
 
   /* ================= 启动 ================= */
