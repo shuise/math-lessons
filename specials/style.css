@@ -562,6 +562,23 @@ section.sec.c-sum { border-left: 6px solid var(--accent, #3949ab); }
 .ref-notice a:hover { border-bottom-style: solid; }
 .ref-notice .rn-why { color: #777; font-size: 0.94em; }
 
+/* 5.11 压轴题集（多题长页：题卡 + 题目区 + 解答区） */
+.q-card { padding: 0 0 22px; margin: 0 0 26px; border-bottom: 1px solid #e8ebef; }
+.q-card:last-of-type { border-bottom: none; padding-bottom: 0; margin-bottom: 8px; }
+.q-meta { margin: -2px 0 12px; color: #666; font-size: 0.9em; }
+.q-meta .q-focus {
+  display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 10px;
+  background: #e3f2fd; color: #1565c0; font-weight: 600; font-size: 0.95em;
+}
+.q-ask { background: #f7f9fc; border-radius: 8px; padding: 12px 16px; margin: 0 0 14px; }
+.q-ask > p { margin: 6px 0; }
+.q-ask ol, .q-ask ul { margin: 6px 0; }
+.q-sol h3 { font-size: 0.95em; color: #888; font-weight: 600; letter-spacing: .06em; margin: 14px 0 6px; }
+.q-sol > p { margin: 8px 0; }
+.q-key { color: #c62828; }
+.eq { margin: 12px 0; overflow-x: auto; overflow-y: hidden; }
+mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+
 /* ============================================================
    6. 移动端适配（≤720px）
    目标：不出现横向排版；表格、公式、画布随宽度收缩。
@@ -591,6 +608,8 @@ section.sec.c-sum { border-left: 6px solid var(--accent, #3949ab); }
   .relation-chain { font-size: 14px; padding: 14px; line-height: 2; }
   .step-list li { padding-left: 22px; }
   .ref-notice { padding: 12px 14px; }
+  .q-ask { padding: 10px 12px; }
+  .q-card { padding-bottom: 18px; margin-bottom: 22px; }
 }
 
 /* ============================================================
