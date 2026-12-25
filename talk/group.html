@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>三杯茶话 · 无注册群聊</title>
+<title>三杯茶话</title>
 <style>
   :root {
     --ink: #111111;
@@ -56,12 +56,25 @@
   }
   .input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(7,193,96,.12); }
 
-  /* ---------- 身份页 ---------- */
-  #screenIdentity { align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: var(--bg); }
-  .panel { width: 100%; max-width: 430px; background: var(--card); border-radius: 12px; padding: 22px 18px 18px; }
+  /* ---------- 群聊首页 ---------- */
+  #screenHome { overflow-y:auto; align-items:center; padding:24px 16px 36px;
+    background:linear-gradient(155deg,#edf6f0,#f6f7f4 55%); }
+  .home { width:100%; max-width:448px; margin:auto 0; flex:none; }
+  .home .panel { padding:20px; border:1px solid #e5ede6; background:white;
+    border-radius:18px; box-shadow:0 8px 28px #19463008; }
+  .home label { display:block; font-size:14px; font-weight:600; margin-bottom:8px; }
+  .home label small { color:var(--ink-faint); font-weight:400; }
+  .home .input { border-radius:10px; }
+  .home .btn { border-radius:10px; }
+  .home .hint { line-height:1.65; margin-top:8px; }
+  .home .err:empty { display:none; }
+  .home .primary:disabled { opacity:.55; }
+  .home .create { width:100%; color:#087841; border-color:#bcdccc; background:#eff9f2; margin-top:12px; }
+  .home .divider { display:flex; align-items:center; gap:12px; color:#819088; margin:20px 0; font-size:13px; }
+  .home .divider::before,.home .divider::after { content:""; flex:1; height:1px; background:#e1e9e4; }
   .brand { text-align: center; margin: 0 0 16px; }
   .brand .logo {
-    width: 96px; height: 96px; border-radius: 16px; display: block;
+    width: 72px; height: 72px; border-radius: 16px; display: block;
     margin: 0 auto 10px; object-fit: contain;
   }
   .brand h1 { margin: 0; font-size: 20px; }
@@ -83,27 +96,15 @@
   .err { color: var(--warn); font-size: 13px; min-height: 20px; margin: 8px 0 0; }
   .hint { color: var(--ink-faint); font-size: 13px; margin: 0; }
 
-  /* ---------- 首页 ---------- */
-  #screenHome { overflow-y: auto; align-items: center; padding: 14px 12px 30px; }
-  .home { width: 100%; max-width: 520px; }
-  .me-card {
-    display: flex; align-items: center; gap: 12px; background: var(--card);
-    border-radius: 8px; padding: 12px 14px; margin: 0;
-  }
   .avatar {
     width: 38px; height: 38px; border-radius: 5px; background: #f2f2f2;
     display: inline-flex; align-items: center; justify-content: center; font-size: 20px; flex: none;
   }
   .avatar.small { width: 32px; height: 32px; font-size: 17px; border-radius: 5px; }
-  .me-card .who { flex: 1; min-width: 0; }
-  .me-card .who b { display: block; font-size: 16px; }
-  .me-card .who span { font-size: 12px; color: var(--ink-faint); }
-  .card-block { background: transparent; padding: 0; margin: 0; }
   .join-row { display: flex; gap: 8px; }
-  #createWrap { margin: 50px 0; }
   .join-row .input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; }
-  .mygroup { display: flex; align-items: center; gap: 8px; }
-  .group-card { background: var(--card); border-radius: 8px; padding: 12px 14px; margin: 20px 0; }
+  .mygroup { flex-wrap:wrap; display: flex; align-items: center; gap: 8px; }
+  .group-card { padding:0; }
   .group-label { display: block; font-size: 12.5px; color: var(--ink-faint); margin-bottom: 6px; }
   .mygroup .code { margin-right: auto; font-weight: 700; letter-spacing: 1px; color: var(--accent); font-size: 17px; }
 
@@ -180,6 +181,13 @@
     appearance: none; border: .5px solid #e0e0e0; background: #fff; color: #666;
     font-size: 12px; padding: 4px 10px; border-radius: 14px; flex: none;
   }
+  .bubble video { display:block; width:min(60vw,320px); max-height:42vh; background:#111; }
+  #screenPreview { width:100%; max-height:50vh; background:#111; margin:10px 0; }
+  .bubble audio { display:block; width:min(56vw,260px); max-width:100%; }
+  .comp-tools { flex-wrap:wrap; }
+  .tool { min-height:36px; }
+  #recordVoice { color:#087841; }
+  #inviteLink { user-select:text; -webkit-user-select:text; overflow-wrap:anywhere; }
   .tool:active { background: #f0f0f0; }
   /* 邀请茶博士：主操作，比普通小工具更大更醒目 */
   .tool.hero {
@@ -226,6 +234,9 @@
   .sheet .sub { margin: 0 0 14px; font-size: 12.5px; color: var(--ink-faint); }
   .sheet .row { display: flex; gap: 8px; }
   .sheet .row .btn { flex: 1 1 0; min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 14px; }
+  #modalInvite .sheet { text-align:center; }
+  #inviteQR { width:220px; max-width:100%; height:auto; margin:14px auto 4px; image-rendering:pixelated; }
+  #inviteQR[hidden] + .sub { display:none; }
   .code-box {
     font-size: 22px; font-weight: 700; letter-spacing: 5px; text-align: center; color: #06a050;
     background: var(--accent-soft); border-radius: 8px; padding: 14px 8px; margin: 0 0 10px;
@@ -284,54 +295,42 @@
 </head>
 <body>
 
-<!-- 身份 -->
-<section class="screen is-on" id="screenIdentity">
-  <div class="panel">
+<!-- 群聊首页 -->
+<section class="screen is-on" id="screenHome">
+  <main class="home">
     <div class="brand">
-      <img class="logo" src="logo.png" alt="三杯茶话">
+      <img class="logo" src="logo.png" alt="">
       <h1>三杯茶话</h1>
     </div>
-    <div class="name-row">
-      <button class="avatar-pick" id="pickAvatar" type="button" aria-label="切换头像">🐱</button>
-      <input class="input" id="nameInput" maxlength="12" placeholder="我的名字" autocomplete="nickname">
-    </div>
-    <p class="err" id="identityErr"></p>
-    <button class="btn primary" id="identityGo" style="width:100%">进入</button>
-  </div>
-</section>
-
-<!-- 首页 -->
-<section class="screen" id="screenHome">
-  <div class="home">
-    <div class="me-card">
-      <span class="avatar" id="meAvatar">🐱</span>
-      <div class="who"><b id="meName">小林</b></div>
-      <button class="btn small ghost" id="changeIdentity">更换</button>
-    </div>
-
-    <div class="card-block">
-      <div id="createWrap">
-        <button class="btn primary" id="createGroup" style="width:100%">创建群组</button>
+    <div class="panel">
+      <label for="nameInput">昵称和头像</label>
+      <div class="name-row">
+        <button class="avatar-pick" id="pickAvatar" type="button" aria-label="选择头像" aria-haspopup="dialog">🐱</button>
+        <input class="input" id="nameInput" maxlength="12" placeholder="输入昵称" autocomplete="nickname" required>
       </div>
-      <div id="myGroupWrap" style="display:none">
-        <div class="group-card">
-          <span class="group-label">已创建群组</span>
-          <div class="mygroup">
-            <div class="code" id="myGroupCode">----</div>
-            <button class="btn small primary" id="enterMyGroup">开始聊天</button>
-            <button class="btn small danger" id="dropMyGroup">解散</button>
-          </div>
+      <p class="err" id="identityErr" role="alert"></p>
+      <label for="joinCode" style="margin-top:18px">群邀请码</label>
+      <div class="join-row">
+        <input class="input" id="joinCode" maxlength="10" placeholder="10 位邀请码" autocapitalize="characters" spellcheck="false" autocomplete="off">
+        <button class="btn primary" id="joinGroup" disabled>加入群组</button>
+      </div>
+      <div class="divider">或</div>
+      <div id="createWrap">
+        <label for="createKey">DeepSeek API Key <small>选填，仅创建群组时使用</small></label>
+        <input class="input" id="createKey" type="password" placeholder="sk-…" autocomplete="off" autocapitalize="none" spellcheck="false">
+        <p class="hint">留空也能建群。填写后仅在此浏览器保存，群成员可邀请茶博士，调用费用由群主承担。</p>
+        <button class="btn create" id="createGroup">创建群组</button>
+      </div>
+      <div id="myGroupWrap" hidden>
+        <span class="group-label">我创建的群组</span>
+        <div class="mygroup">
+          <span class="code" id="myGroupCode"></span>
+          <button class="btn small primary" id="enterMyGroup">重新进入</button>
+          <button class="btn small danger" id="dropMyGroup">解散</button>
         </div>
       </div>
     </div>
-
-    <div class="card-block">
-      <div class="join-row">
-        <input class="input" id="joinCode" maxlength="10" placeholder="邀请码" autocapitalize="characters" spellcheck="false">
-        <button class="btn primary" id="joinGroup" disabled>加入群组</button>
-      </div>
-    </div>
-  </div>
+  </main>
 </section>
 
 <!-- 聊天 -->
@@ -343,7 +342,7 @@
       </svg>
     </button>
     <div class="chat-title">
-      <b id="chatTitle">无注册群聊</b>
+      <b id="chatTitle">三杯茶话</b>
       <span><i class="dot" id="connDot"></i><span id="chatSub">连接中…</span></span>
     </div>
     <button class="icon-btn" id="openMenu" title="更多">⋯</button>
@@ -357,9 +356,16 @@
   <div class="composer">
     <div class="comp-tools">
       <button class="tool hero" id="toolInviteAI">🤖 邀请茶博士</button>
+      <button class="tool" id="chooseImage">图片</button>
+      <button class="tool" id="recordVoice">语音</button>
+      <button class="tool" id="cancelVoice" hidden>取消</button>
+      <button class="tool" id="recordScreen">录屏</button>
+      <button class="tool" id="cancelScreen" hidden>取消录屏</button>
+      <input type="file" accept="image/*" id="imageFile" hidden>
+      <input type="file" accept="video/mp4,video/webm,video/quicktime" id="screenFile" hidden>
     </div>
     <div class="comp-row">
-      <button class="mic-btn" id="micBtn" type="button" aria-label="语音输入" title="语音输入">
+      <button class="mic-btn" id="micBtn" type="button" aria-label="语音转文字" title="语音转文字">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z"></path>
           <path d="M5 11a7 7 0 0 0 14 0"></path>
@@ -372,11 +378,22 @@
   </div>
 </section>
 
+<div class="modal" id="screenModal">
+  <div class="mask"></div>
+  <div class="sheet">
+    <h3>录屏预览</h3>
+    <video id="screenPreview" controls playsinline></video>
+    <p class="sub">请确认画面没有隐私信息，再发送到群聊。</p>
+    <div class="row"><button class="btn" id="discardScreen">放弃</button><button class="btn primary" id="sendScreen">发送视频</button></div>
+  </div>
+</div>
 <!-- 邀请 -->
 <div class="modal" id="modalInvite">
   <div class="mask" data-close></div>
   <div class="sheet">
     <h3>邀请成员</h3>
+    <img id="inviteQR" alt="当前群组的邀请二维码" hidden>
+    <p class="sub">扫码后填写昵称，点击「加入群组」</p>
     <div class="code-box" id="inviteCode">----------</div>
     <div class="link-box" id="inviteLink"></div>
     <button class="btn primary" id="copyAll" style="width:100%">复制邀请码和链接</button>
@@ -399,12 +416,13 @@
   <div class="sheet">
     <h3>DeepSeek 机器人</h3>
     <div id="botOwnerBox">
+      <p class="hint">密钥仅保存在群主当前浏览器。启用后，成员可邀请茶博士，最近的文字记录将发送至 DeepSeek，费用由群主承担。</p>
       <label class="field"><span>机器人名字</span>
         <input class="input" id="botNameInput" maxlength="8" placeholder="茶博士"></label>
       <label class="field"><span>模型</span>
         <select class="input" id="botModel">
-          <option value="deepseek-chat">deepseek-chat（通用）</option>
-          <option value="deepseek-reasoner">deepseek-reasoner（推理）</option>
+          <option value="deepseek-flash">deepseek-flash（通用）</option>
+          <option value="deepseek-v4-pro">deepseek-v4-pro（推理）</option>
         </select></label>
       <label class="field"><span>DeepSeek API Key</span>
         <input class="input" id="botKeyInput" type="password" placeholder="sk-…" autocomplete="off"></label>
@@ -463,6 +481,10 @@
 <div id="lightbox"><img alt=""></div>
 
 <script src="lib/peerjs.min.js"></script>
+<script src="lib/qr.js"></script>
+<script src="relay.js"></script>
+<script src="voice.js"></script>
+<script src="screen.js"></script>
 <script>
 (function () {
   'use strict';
@@ -475,6 +497,9 @@
   var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var MAX_HISTORY = 200;
   // 单条图片上限（字符数，约 135KB）：过大消息会堵死数据通道，表现为"断线"
+  var cancelScreen = function () {};
+  var cancelRecording = function () {};
+  var session = 0;
   var MAX_IMG_CHARS = 180000;
   // 多个 STUN，弱网 / 不同运营商之间更容易打通
   var ICE_CONFIG = {
@@ -512,7 +537,7 @@
     takeoverBusy: false,
     takeoverTries: 0,
     hostTries: 0,
-    bot: { key: '', model: 'deepseek-chat', name: '茶博士' },
+    bot: { key: '', model: 'deepseek-flash', name: '茶博士' },
     botBusy: false,
     botWarned: false,
     sendTimes: [],
@@ -524,7 +549,8 @@
     try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch (e) { return def; }
   }
   function save(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; }
+    catch (e) { toast('浏览器未能保存资料，请检查本地存储空间'); return false; }
   }
   function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
 
@@ -560,7 +586,7 @@
     var budget = 2200000, total = 0, out = [];
     for (var i = state.history.length - 1; i >= 0 && out.length < 120; i--) {
       var size = JSON.stringify(state.history[i]).length;
-      if (total + size > budget) break;
+      if (total + size > budget) continue;
       total += size;
       out.unshift(state.history[i]);
     }
@@ -569,7 +595,7 @@
       localStorage.setItem(myIdsKey(state.code), JSON.stringify(Object.keys(state.myIds).slice(-300)));
     } catch (e) {
       try {
-        var lean = out.filter(function (m) { return m.kind !== 'image'; }).slice(-60);
+        var lean = out.filter(function (m) { return m.kind !== 'image' && m.kind !== 'audio' && m.kind !== 'video'; }).slice(-60);
         localStorage.setItem(historyKey(state.code), JSON.stringify(lean));
       } catch (e2) {
         drop(historyKey(state.code));
@@ -609,7 +635,7 @@
     function fallback() {
       var ta = document.createElement('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
+      document.body.appendChild(ta); ta.readOnly = true; ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
       var ok = false;
       try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       ta.remove();
@@ -701,6 +727,7 @@
         b.className = a === pickedAvatar ? 'is-on' : '';
         b.addEventListener('click', function () {
           pickedAvatar = a;
+          cacheProfile();
           renderAvatars();
           closeModal('modalAvatar');
         });
@@ -711,59 +738,57 @@
     if (btn) btn.textContent = pickedAvatar;
   }
 
-  function initIdentity() {
-    var me = load('talk.me', null);
-    if (me && me.name) {
-      state.me = me;
-      pickedAvatar = me.avatar || AVATARS[0];
-      $('#nameInput').value = me.name;
-    }
-    renderAvatars();
-    show('screenIdentity');
-    $('#nameInput').focus();
-  }
-
-  function identityGo() {
-    var name = $('#nameInput').value.trim().replace(/\s+/g, ' ');
-    if (!name) {
-      // 没填名字时随机分配 6 位 ID
-      name = String(Math.floor(100000 + Math.random() * 900000));
-    }
-    if (name.length > 12) { $('#identityErr').textContent = '最多 12 个字'; return; }
-    state.me = { name: name, avatar: pickedAvatar };
-    save('talk.me', state.me);
+  function cacheProfile() {
+    save('talk.me', {name:$('#nameInput').value, avatar:pickedAvatar});
     $('#identityErr').textContent = '';
-    enterHome();
   }
 
-  /* ================= 首页 ================= */
+  function useProfile() {
+    var name = $('#nameInput').value.trim().replace(/\s+/g,' ');
+    if (!name || name.length > 12) {
+      $('#identityErr').textContent = '请填写 1 至 12 个字的昵称';
+      $('#nameInput').focus();
+      return false;
+    }
+    state.me = {name:name,avatar:pickedAvatar};
+    save('talk.me',state.me);
+    $('#identityErr').textContent = '';
+    return true;
+  }
+
   function syncJoinBtn() {
-    var raw = $('#joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    $('#joinGroup').disabled = raw.length !== 10;
+    $('#joinGroup').disabled = !/^[A-Z0-9]{10}$/i.test($('#joinCode').value.trim());
   }
 
   function enterHome() {
-    $('#meAvatar').textContent = state.me.avatar;
-    $('#meName').textContent = state.me.name;
-    var mine = load('talk.mygroup', null);
-    if (mine && mine.code) {
-      $('#createWrap').style.display = 'none';
-      $('#myGroupWrap').style.display = 'block';
-      $('#myGroupCode').textContent = mine.code;
-    } else {
-      $('#createWrap').style.display = 'block';
-      $('#myGroupWrap').style.display = 'none';
-    }
+    var me = load('talk.me', {});
+    $('#nameInput').value = me.name || '';
+    if (AVATARS.indexOf(me.avatar) >= 0) pickedAvatar = me.avatar;
+    renderAvatars();
+    $('#identityErr').textContent = '';
+    var mine = load('talk.mygroup', {});
+    $('#createWrap').hidden = !!mine.code;
+    $('#myGroupWrap').hidden = !mine.code;
+    $('#myGroupCode').textContent = mine.code || '';
+    $('#createKey').value = mine.code ? '' : load('talk.keyDraft','');
     var q = new URLSearchParams(location.search);
-    var code = (q.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
-    if (code.length !== 10) {
-      // 刷新后把上次的群号填好，仍要手动点「加入群组」
-      var last = load('talk.last', null);
-      if (last && last.code) code = String(last.code).toUpperCase().slice(0, 10);
-    }
-    if (code.length === 10 && !(mine && mine.code === code)) $('#joinCode').value = code;
+    var invited = (q.get('room') || q.get('code') || '').toUpperCase();
+    var draft = load('talk.codeDraft',null);
+    var code = /^[A-Z0-9]{10}$/.test(invited) ? invited :
+      (draft !== null ? draft : load('talk.last',{}).code || '');
+    $('#joinCode').value = code === mine.code ? '' : code;
     syncJoinBtn();
     show('screenHome');
+  }
+
+  function roomURL(code) {
+    try {
+      var url = new URL(location.href);
+      url.searchParams.delete('code');
+      if (code) url.searchParams.set('room',code);
+      else url.searchParams.delete('room');
+      history.replaceState(null,'',url.href);
+    } catch (e) {}
   }
 
   function randomCode() {
@@ -783,10 +808,21 @@
   }
   function inviteLink(code) {
     var base = serverBase();
-    return base ? base + '?code=' + encodeURIComponent(code) : '';
+    return base ? base + '?room=' + encodeURIComponent(code) : '';
   }
 
   function destroyPeer() {
+    session++;
+    state.leaving = true;
+    if (state.aiRequest) state.aiRequest.abort();
+    cancelRecording();
+    cancelScreen();
+    if (state.relay) state.relay.close();
+    state.relay = null;
+    clearTimeout(state.relayTimer);
+    clearTimeout(state.missingTimer);
+    state.bot.key = '';
+    $('#botKeyInput').value = '';
     clearInterval(state.hbTimer);
     clearInterval(state.takeoverTimer);
     clearTimeout(state.retryTimer);
@@ -804,6 +840,10 @@
   function setConn(ok, text) {
     state.connected = ok;
     if (ok) {
+      if (state.inviteOnConnect && state.owner) {
+        state.inviteOnConnect = false;
+        openInvite();
+      }
       state.everConnected = true;
       state.disconnectedAt = 0;
       state.lastDataAt = Date.now();
@@ -825,7 +865,10 @@
   }
 
   function updateSendState() {
-    $('#sendBtn').disabled = !state.connected;
+    ['sendBtn','chooseImage','recordVoice','recordScreen','toolInviteAI'].forEach(function (id) {
+      $('#' + id).disabled = !state.connected;
+    });
+    if (!state.connected) { cancelScreen(); cancelRecording(); if (state.role === 'member') setTyping(false); }
   }
 
   function memberList() {
@@ -877,12 +920,15 @@
     state.code = code;
     state.role = 'host';
     clearInterval(state.takeoverTimer);
-    state.owner = (load('talk.mygroup', null) || {}).code === code;
     state.members = {};
     var myId = peerId(code);
-    state.peer = new Peer(myId, { debug: 0, config: ICE_CONFIG });
+    if (!rtcAvailable()) return;
+    var hostPeer;
+    try { hostPeer = state.peer = new Peer(myId, { debug: 0, config: ICE_CONFIG }); }
+    catch (e) { setConn(false, '正在尝试服务器连接…'); return; }
 
     state.peer.on('open', function () {
+      if (hostPeer !== state.peer || state.leaving || state.connected) return;
       state.hostTries = 0;
       state.retryTries = 0;
       state.members[myId] = {
@@ -902,9 +948,11 @@
     state.peer.on('connection', function (conn) { onMemberConn(conn); });
 
     state.peer.on('error', function (err) {
+      if (hostPeer !== state.peer || state.leaving || state.relay) return;
       if (err && err.type === 'unavailable-id' && (state.hostTries || 0) < 1) {
         state.hostTries = (state.hostTries || 0) + 1;
         setTimeout(function () {
+          if (state.peer !== hostPeer || state.leaving || state.relay) return;
           if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
           state.code = code;
           startHost(code);
@@ -919,7 +967,7 @@
       }
     });
 
-    state.peer.on('disconnected', function () { recoverSignal(state.peer, true); });
+    hostPeer.on('disconnected', function () { if (hostPeer === state.peer) recoverSignal(hostPeer, true); });
   }
 
   // 信令断线自愈：指数退避重连；成员端长时间连不上则重建 peer
@@ -927,7 +975,7 @@
     if (!p || p.destroyed) return;
     var tries = 0;
     (function attempt() {
-      if (!p || p.destroyed || state.leaving) return;
+      if (!p || state.peer !== p || p.destroyed || state.leaving) return;
       if (!p.disconnected) return;
       try { p.reconnect(); } catch (e) {}
       tries++;
@@ -997,17 +1045,19 @@
 
   function onMemberConn(conn) {
     var c = { conn: conn, pid: conn.peer, name: '', avatar: '', joinedAt: 0, owner: false, lastSeen: Date.now(), pending: {} };
+    var roomSession = session;
     var greeted = false;
 
     conn.on('data', function (raw) {
+      if (roomSession !== session || state.leaving || state.role !== 'host') return;
       c.lastSeen = Date.now();
       var d = raw || {};
       if (!greeted) {
         if (d.t !== 'hello') return;
-        greeted = true;
+        if (state.leaving || state.role !== 'host') return;
         var name = String(d.name || '').trim();
         var avatar = String(d.avatar || '');
-        // 同名新连接直接接管旧连接：刷新/重连时旧连接往往是僵尸，不能反过来把新连接踢掉
+        // 同名或同头像只能替换已失联的连接
         var rejoined = false;
         Object.keys(state.conns).forEach(function (k) {
           var m = state.conns[k];
@@ -1015,8 +1065,9 @@
           var sameName = (m.name || '').toLowerCase() === name.toLowerCase();
           var sameAvatar = !!m.avatar && m.avatar === avatar;
           if (!sameName && !sameAvatar) return;
-          // 头像相同但名字不同：只在旧连接已静默时才顶掉
-          if (!sameName && m.conn && m.conn.open && Date.now() - (m.lastSeen || 0) < 5000) return;
+          // 刷新时仅允许持有同一标签页凭据的成员替换自己的旧连接。
+          var sameTab = m.resume && d.resume === m.resume;
+          if (!sameTab && m.conn && m.conn.open && Date.now() - (m.lastSeen || 0) < 20000) return;
           if (sameName) rejoined = true;
           try { m.conn.close(); } catch (e) {}
           delete state.conns[k];
@@ -1030,12 +1081,17 @@
         var dupAvatar = Object.keys(state.conns).some(function (k) { return state.conns[k].avatar === avatar; }) ||
           (state.members[peerId(state.code)] && state.members[peerId(state.code)].avatar === avatar);
 
-        if (!/^.{1,12}$/.test(name) || !avatar || dupName || dupAvatar) {
-          conn.send({ t: 'reject', reason: dupName ? 'name' : (dupAvatar ? 'avatar' : 'invalid') });
+        if (!/^.{1,12}$/.test(name) || AVATARS.indexOf(avatar) < 0 || dupName || dupAvatar) {
+          var free = AVATARS.find(function (icon) {
+            return !memberList().some(function (m) { return m.avatar === icon; });
+          });
+          conn.send({ t: 'reject', reason: dupName ? 'name' : (dupAvatar ? 'avatar' : 'invalid'), free: free || '' });
           setTimeout(function () { try { conn.close(); } catch (e) {} }, 200);
           return;
         }
 
+        greeted = true;
+        c.resume = typeof d.resume === 'string' && /^[0-9a-f]{32}$/.test(d.resume) ? d.resume : '';
         c.name = name;
         c.avatar = avatar;
         c.joinedAt = Date.now();
@@ -1047,7 +1103,7 @@
           t: 'welcome',
           code: state.code,
           members: Object.keys(state.members).map(function (k) { return state.members[k]; }),
-          history: state.history.slice(-60),
+          history: recentHistory(),
           bot: { name: state.bot.name, enabled: !!cleanKey(state.bot.key) }
         });
         broadcastMembers();
@@ -1060,6 +1116,14 @@
         return;
       }
 
+      if (state.conns[c.pid] !== c) return;
+      if (d.t === 'inviteAI') {
+        if (Date.now() - (c.lastInvite || 0) >= 3000) {
+          c.lastInvite = Date.now();
+          handleBot();
+        }
+        return;
+      }
       if (d.t === 'ack') { delete c.pending[d.id]; return; }
       if (d.t === 'msg' && d.msg) {
         try { conn.send({ t: 'ack', id: d.msg.id }); } catch (e) {}
@@ -1068,15 +1132,15 @@
     });
 
     conn.on('close', function () {
-      if (state.conns[c.pid]) removeMember(c.pid, '');
+      if (state.conns[c.pid] === c) removeMember(c.pid, '');
     });
     conn.on('error', function () {
-      if (state.conns[c.pid]) removeMember(c.pid, '');
+      if (state.conns[c.pid] === c) removeMember(c.pid, '');
     });
     conn.on('iceStateChanged', function (st) {
       if (st !== 'failed' && st !== 'closed') return;
       try { conn.close(); } catch (e) {}
-      if (state.conns[c.pid]) removeMember(c.pid, '');
+      if (state.conns[c.pid] === c) removeMember(c.pid, '');
     });
   }
 
@@ -1110,7 +1174,19 @@
     });
   }
 
+  function recentHistory() {
+    var budget = 960000, result = [];
+    for (var i = state.history.length - 1; i >= 0 && result.length < 60; i--) {
+      var m = state.history[i];
+      var size = (m.url || '').length + (m.text || '').length * 4 + 500;
+      if (size > budget) continue;
+      result.unshift(m); budget -= size;
+    }
+    return result;
+  }
+
   function relayFrom(c, msg) {
+    if (state.rendered[msg.id]) return;
     var clean = sanitizeMsg(msg, c);
     if (!clean) return;
     deliver(clean, true);
@@ -1118,7 +1194,8 @@
   }
 
   function sanitizeMsg(msg, member) {
-    var kind = msg.kind === 'image' ? 'image' : 'text';
+    if (!/^m[a-z0-9]{5,39}$/.test(msg.id)) return null;
+    var kind = ['image','audio','video'].indexOf(msg.kind) >= 0 ? msg.kind : 'text';
     var out = {
       id: String(msg.id || uid()).slice(0, 40),
       kind: kind,
@@ -1134,13 +1211,83 @@
       if (!out.text.trim()) return null;
     } else {
       out.url = String(msg.url || '');
+      if (kind === 'video') {
+        if (out.url.length > 7000000 || !/^data:video\/(mp4|webm|quicktime);base64,[A-Za-z0-9+/]+=*$/.test(out.url)) return null;
+        return out;
+      }
+      if (kind === 'audio') {
+        if (out.url.length > 860000 || !/^data:audio\/(wav|mpeg|mp4|aac|ogg|webm);base64,[A-Za-z0-9+/]+=*$/.test(out.url)) return null;
+        return out;
+      }
       if (!/^(data:image\/|https?:\/\/)/i.test(out.url)) return null;
-      if (out.url.length > 400000) return null;
+      if (out.url.length > MAX_IMG_CHARS) return null;
     }
     return out;
   }
 
   /* ---------- 加入群（member） ---------- */
+  function rtcAvailable() {
+    return !!(window.Peer && (window.RTCPeerConnection || window.webkitRTCPeerConnection));
+  }
+
+  function openRelay(host) {
+    if (state.relay || state.relayPending || state.leaving || !state.code || (!host && state.connected)) return;
+    var id = session, code = state.code, secret;
+    if (host) {
+      secret = load('talk.relay.' + code, '');
+      if (!secret) {
+        secret = Array.from(crypto.getRandomValues(new Uint8Array(24)), function (n) {
+          return ('0' + n.toString(16)).slice(-2);
+        }).join('');
+        save('talk.relay.' + code, secret);
+      }
+    }
+    state.relayPending = true;
+    function retry(err) {
+      if (id !== session || state.leaving) return;
+      state.relayPending = false;
+      state.relay = null;
+      if ((host && !(state.peer && state.peer.open)) || (!host && !state.connected)) {
+        setConn(false, host ? '中继不可用，请检查服务配置' : '暂未连上群主，正在重试…');
+      }
+      clearTimeout(state.relayTimer);
+      if (host && err && (err.status === 404 || err.status === 405)) return;
+      state.relayTimer = setTimeout(function () {
+        state.relayTimer = null;
+        if (id === session && state.role === (host ? 'host' : 'member')) openRelay(host);
+      }, 6000);
+    }
+    openTalkRelay(code, secret, function (conn) {
+      if (id === session && state.role === 'host') onMemberConn(conn);
+    }, function () {
+      if (id === session && link && state.relay === link) retry();
+    }).then(function (r) {
+      link = r;
+      if (id !== session || state.leaving || state.role !== (host ? 'host' : 'member') ||
+          (!host && (state.connected || (state.hostConn && state.hostConn.open)))) {
+        if (id === session) state.relayPending = false;
+        link = null; r.close(); return;
+      }
+      state.relayPending = false;
+      state.relay = r;
+      if (host && !state.connected) {
+        var pid = peerId(code);
+        state.members[pid] = {pid:pid, name:state.me.name, avatar:state.me.avatar,
+          joinedAt:Date.now(), owner:true, online:true};
+        setConn(true, '');
+        addSystem('已连接 · 群主');
+        startHeartbeat();
+      } else if (!host) {
+        var previous = state.hostConn;
+        state.hostConn = r.conn;
+        if (previous) previous.close();
+        bindHost(r.conn);
+        r.conn.fire('open');
+      }
+    }).catch(retry);
+    var link;
+  }
+
   function startMember(code) {
     state.code = code;
     state.role = 'member';
@@ -1152,30 +1299,49 @@
     state.heartbeatAt = Date.now();
     state.lastDataAt = Date.now();
     state.disconnectedAt = Date.now();
-    createMemberPeer();
+    if (rtcAvailable()) createMemberPeer();
+    if (!rtcAvailable()) openRelay(false);
+    else state.relayTimer = setTimeout(function () { state.relayTimer = null; if (state.role === 'member') openRelay(false); }, 4500);
     startTakeoverWatch();
   }
 
   function connectHost() {
-    if (!state.peer || state.peer.destroyed) return;
-    clearTimeout(state.retryTimer);
+    if (state.leaving || state.role !== 'member') return;
     if (state.hostConn && state.hostConn.open) return;
+    if (!state.peer || state.peer.destroyed) { if (!state.relayTimer) openRelay(false); return; }
+    clearTimeout(state.retryTimer);
+    if (state.hostConn && !state.hostConn.open) { var old = state.hostConn; state.hostConn = null; old.close(); }
     var conn;
     try { conn = state.peer.connect(peerId(state.code), { reliable: true }); } catch (e) { scheduleRetry(); return; }
     state.hostConn = conn;
+    bindHost(conn);
+  }
 
+  function bindHost(conn) {
     var welcomed = false;
     var openTimer = setTimeout(function () {
-      if (!welcomed) { try { conn.close(); } catch (e) {} scheduleRetry(); }
+      if (state.hostConn === conn && !welcomed) { try { conn.close(); } catch (e) {} scheduleRetry(); }
     }, 12000);
 
     conn.on('open', function () {
-      conn.send({ t: 'hello', name: state.me.name, avatar: state.me.avatar });
+      if (state.hostConn !== conn) { conn.close(); return; }
+      var resume = '';
+      try {
+        var cacheKey = 'talk.resume.' + state.code;
+        resume = sessionStorage.getItem(cacheKey);
+        if (!resume) {
+          resume = Array.from(crypto.getRandomValues(new Uint8Array(16)), function(n) {
+            return ('0' + n.toString(16)).slice(-2);
+          }).join('');
+          sessionStorage.setItem(cacheKey,resume);
+        }
+      } catch (e) {}
+      conn.send({ t: 'hello', name: state.me.name, avatar: state.me.avatar, resume:resume });
     });
     // ICE 彻底失败 / 关闭时立即重建，不必等心跳超时
     conn.on('iceStateChanged', function (st) {
       if (st !== 'failed' && st !== 'closed') return;
-      if (state.leaving || state.role !== 'member') return;
+      if (state.hostConn !== conn || state.leaving || state.role !== 'member') return;
       clearTimeout(openTimer);
       if (state.hostConn === conn) state.hostConn = null;
       setConn(false, '连接中断，正在重连…');
@@ -1183,10 +1349,12 @@
       connectHost();
     });
     conn.on('data', function (d) {
+      if (state.hostConn !== conn || state.leaving) return;
       state.lastDataAt = Date.now();
       d = d || {};
       if (d.t === 'welcome') {
         welcomed = true;
+        state.rejectRetried = false;
         clearTimeout(openTimer);
         state.retryTries = 0;
         state.unreachable = 0;
@@ -1215,6 +1383,7 @@
         $('#connBanner').classList.remove('is-on');
         return;
       }
+      if (d.t === 'ping') { conn.send({ t: 'pong' }); return; }
       if (d.t === 'pong') { state.heartbeatAt = Date.now(); return; }
       if (d.t === 'reject') {
         clearTimeout(openTimer);
@@ -1225,10 +1394,9 @@
         // 头像撞车时自动换一个再试，不打断进群
         if (d.reason === 'avatar' && !state.rejectRetried) {
           state.rejectRetried = true;
-          for (var i = 0; i < 24; i++) {
-            var cand = AVATARS[(Math.random() * AVATARS.length) | 0];
-            if (cand !== state.me.avatar) { state.me.avatar = cand; break; }
-          }
+          if (AVATARS.indexOf(d.free) !== -1) state.me.avatar = d.free;
+          else state.me.avatar = AVATARS[(AVATARS.indexOf(state.me.avatar) + 1) % AVATARS.length];
+          pickedAvatar = state.me.avatar;
           save('talk.me', state.me);
           scheduleRetry();
           return;
@@ -1240,7 +1408,7 @@
           return;
         }
         toast(reason);
-        leaveToIdentity(reason);
+        returnHomeWithError(reason);
         return;
       }
       if (d.t === 'msg' && d.msg) {
@@ -1265,11 +1433,11 @@
       if (d.t === 'bot') {
         state.bot.name = d.name || state.bot.name;
         state.botEnabled = !!d.enabled;
+        syncInviteBtn();
         return;
       }
       if (d.t === 'typing') {
-        $('#typingTip').textContent = (state.bot.name || '茶博士') + ' 正在思考…';
-        $('#typingTip').classList.toggle('is-on', !!d.on);
+        setTyping(!!d.on);
         return;
       }
       if (d.t === 'bye') {
@@ -1297,12 +1465,13 @@
   }
 
   function scheduleRetry() {
-    if (state.leaving) return;
+    if (state.leaving || state.connected) return;
     clearTimeout(state.retryTimer);
     var n = (state.retryTries = (state.retryTries || 0) + 1);
     var wait = Math.min(700 * Math.pow(1.7, n - 1), 6000) + Math.random() * 300;
     state.retryTimer = setTimeout(function () {
-      if (state.leaving || state.role === 'host') return;
+      state.retryTimer = null;
+      if (state.leaving || state.role !== 'member') return;
       if (state.hostConn && state.hostConn.open) return;
       connectHost();
     }, wait);
@@ -1359,10 +1528,13 @@
   }
 
   function createMemberPeer() {
-    var p = new Peer(undefined, { debug: 0, config: ICE_CONFIG });
+    var p;
+    try { p = new Peer(undefined, { debug: 0, config: ICE_CONFIG }); }
+    catch (e) { openRelay(false); return; }
     state.peer = p;
-    p.on('open', function () { connectHost(); });
+    p.on('open', function () { if (p === state.peer) connectHost(); });
     p.on('error', function (err) {
+      if (state.peer !== p || state.leaving || state.connected || state.relay) return;
       var type = err && err.type;
       if (type === 'unavailable-id') {
         setTimeout(tryTakeover, 900);
@@ -1370,6 +1542,7 @@
         setConn(false, '连接失败');
       } else if (type === 'peer-unavailable') {
         setConn(false, '群主不在线');
+        openRelay(false);
         hostMissing();
       }
     });
@@ -1378,7 +1551,7 @@
 
   // 群主不在线：稍等片刻仍未连上就直接接管，不必干等
   function hostMissing() {
-    if (state.leaving || state.role !== 'member' || state.missingTimer) return;
+    if (!state.everConnected || state.leaving || state.role !== 'member' || state.missingTimer) return;
     // 刚还在正常收消息，可能只是信令抖了一下，多等一会儿
     var delay = (state.everConnected && Date.now() - (state.lastDataAt || 0) < 8000) ? 8000 : 2500;
     state.missingTimer = setTimeout(function () {
@@ -1392,13 +1565,14 @@
   function revertToMember() {
     state.role = 'member';
     state.owner = false;
+    state.bot.key = '';
     try { if (state.peer) state.peer.destroy(); } catch (e) {}
     createMemberPeer();
     state.takeoverBusy = false;
   }
 
   function tryTakeover() {
-    if (state.leaving || state.connected || state.role !== 'member' || state.takeoverBusy) return;
+    if (!state.everConnected || !rtcAvailable() || state.relay || state.relayPending || state.leaving || state.connected || state.role !== 'member' || state.takeoverBusy) return;
     var now = Date.now();
     // 群主 id 还被占着时会反复失败，控制节奏避免把自己拖死
     if (now - state.lastTakeoverAt < (state.takeoverTries > 2 ? 6000 : 1500)) return;
@@ -1427,6 +1601,8 @@
       state.peer = p;
       state.role = 'host';
       state.owner = false;
+      state.botEnabled = false;
+      state.bot.key = '';
 
       p.on('open', function () {
         var myId = peerId(code);
@@ -1480,6 +1656,7 @@
 
   // 收到未在名单里的成员消息时补进列表，避免在线人数对不上
   function touchMember(msg) {
+    if (msg && msg.kind === 'bot') return;
     if (state.role !== 'member' || !msg || !msg.pid || !msg.name) return;
     var cur = state.members[msg.pid];
     if (cur) { if (cur.online === false) { cur.online = true; updateOnlineUI(); renderMembersModal(); } return; }
@@ -1569,6 +1746,22 @@
         bubble.classList.remove('image');
       });
       bubble.appendChild(img);
+    } else if (m.kind === 'video') {
+      var video = document.createElement('video');
+      video.controls = true;
+      video.preload = 'metadata';
+      video.setAttribute('playsinline', '');
+      video.src = m.url;
+      video.addEventListener('error', function () { bubble.textContent = '当前浏览器无法播放此视频'; });
+      bubble.appendChild(video);
+    } else if (m.kind === 'audio') {
+      var audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.setAttribute('playsinline', '');
+      audio.src = m.url;
+      audio.addEventListener('error', function () { bubble.textContent = '无法播放这条语音'; });
+      bubble.appendChild(audio);
     } else {
       bubble.appendChild(buildRich(m.text));
     }
@@ -1629,14 +1822,19 @@
     } else if (state.hostConn && state.hostConn.open) {
       msg.pid = state.peer ? state.peer.id : '';
       state.outbox[msg.id] = { ts: Date.now(), msg: msg };
-      state.hostConn.send({ t: 'msg', msg: msg });
+      try { state.hostConn.send({ t: 'msg', msg: msg }); }
+      catch (e) {
+        setConn(false, '发送中断，重连后补发');
+        state.hostConn.close();
+        scheduleRetry();
+      }
       applyIncoming(msg); // 本地先显示
     } else {
       toast('连接中断，重连中');
     }
   }
 
-  // 重连成功后补发没被确认的消息（最多 3 条）
+  // 重连成功后补发没被确认的消息（最多 5 条）
   function flushOutbox() {
     if (state.role !== 'member' || !state.hostConn || !state.hostConn.open) return;
     var now = Date.now(), sent = 0;
@@ -1644,7 +1842,7 @@
       var item = state.outbox[id];
       if (!item) return;
       if (now - item.ts > 60000) { delete state.outbox[id]; return; }
-      if (sent >= 3) return;
+      if (sent >= 5) return;
       try { state.hostConn.send({ t: 'msg', msg: item.msg }); item.ts = now; sent++; } catch (e) {}
     });
   }
@@ -1664,102 +1862,88 @@
     return re.test(text) || /^\/ai\b/i.test(text) || /^@ai\b/i.test(text);
   }
 
-  function handleBot(msg) {
-    if (state.role !== 'host' || msg.kind !== 'text') return;
-    if (!wantsBot(msg.text)) return;
-    var botKey = cleanKey(state.bot.key);
-    if (!botKey) {
-      if (!state.botWarned) {
-        state.botWarned = true;
-        addSystem('机器人未配置 Key');
-      }
-      return;
-    }
-    if (state.botBusy) { addSystem('机器人正在回答'); return; }
+  function canConfigure() {
+    return state.owner && state.role === 'host';
+  }
+  function setTyping(on) {
+    state.botBusy = on;
+    $('#typingTip').textContent = state.bot.name + ' 正在思考…';
+    $('#typingTip').classList.toggle('is-on',on);
+    $('#toolInviteAI').disabled = on || !state.connected;
+  }
 
-    var question = msg.text.replace(new RegExp('@\\s*' + (state.bot.name || '茶博士'), 'g'), '').replace(/^\/ai\s*/i, '').trim();
-    if (!question) return;
-
-    state.botBusy = true;
-    $('#typingTip').textContent = (state.bot.name || '茶博士') + ' 正在思考…';
-    broadcast({ t: 'typing', on: true });
-
-    var ctx = state.history.filter(function (m) { return m.kind === 'text' || m.kind === 'bot'; }).slice(-8)
-      .map(function (m) { return m.name + '：' + m.text; }).join('\n');
-
-    fetch('https://api.deepseek.com/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + botKey },
-      body: JSON.stringify({
-        model: state.bot.model || 'deepseek-chat',
-        messages: [
-          { role: 'system', content: '你是群聊助手「' + (state.bot.name || '茶博士') + '」。用简体中文简洁回答，控制在 150 字以内。最近的群聊记录：\n' + ctx },
-          { role: 'user', content: question }
-        ],
-        max_tokens: 500,
-        temperature: 0.7
-      })
-    }).then(function (r) {
-      return r.json().then(function (data) { return { ok: r.ok, status: r.status, data: data }; });
-    }).then(function (res) {
-      var answer = res.data && res.data.choices && res.data.choices[0] && res.data.choices[0].message
-        && res.data.choices[0].message.content;
-      if (!res.ok || !answer) {
-        var reason = (res.data && res.data.error && res.data.error.message) || ('HTTP ' + res.status);
-        var e = new Error(reason);
-        e.status = res.status;
-        throw e;
-      }
-      var botMsg = {
-        id: uid(), kind: 'bot', text: String(answer).slice(0, 2000),
-        name: state.bot.name || '茶博士', avatar: '🤖', ts: Date.now(),
-        pid: peerId(state.code)
-      };
-      deliver(botMsg, true);
-    }).catch(function (err) {
-      var msg = (err && err.message) ? err.message : '网络错误';
-      var authFail = err && (err.status === 401 || err.status === 403 ||
-        /invalid|authentication|unauthorized|api key/i.test(msg));
-      if (authFail) {
-        // Key 被服务端拒绝：直接给结论并把人带到填写处，不再抛一长串英文
-        addSystem('机器人 API Key 无效，请重新填写');
-        toast('API Key 无效');
-        openBot();
-        return;
-      }
-      addSystem('机器人调用失败：' + msg);
-    }).then(function () {
-      state.botBusy = false;
-      broadcast({ t: 'typing', on: false });
+  // 所有模型调用只发生在创建者端。邀请和消息正文分开传输。
+  async function handleBot(msg) {
+    if (!canConfigure() || state.leaving) return;
+    if (msg && (msg.kind !== 'text' || !wantsBot(msg.text))) return;
+    var key = cleanKey(state.bot.key);
+    if (!key || state.botBusy) return;
+    var id = session;
+    var name = state.bot.name;
+    var question = msg ? msg.text.trim() : '';
+    var context = state.history.filter(function (m) {
+      return (m.kind === 'text' || m.kind === 'bot') && (!msg || m.id !== msg.id);
+    }).slice(-20).map(function (m) {
+      return {speaker:m.name, text:m.text};
     });
+    if (Date.now() - (state.lastAI || 0) < 3000) { toast('请稍后再次邀请'); return; }
+    state.lastAI = Date.now();
+    if (!context.length && !question) {
+      addSystem('还没有文字聊天记录，聊几句再邀请' + name + '吧');
+      return;
+    }
+    while (context.length > 1 && JSON.stringify(context).length > 12000) context.shift();
+    setTyping(true);
+    broadcast({t:'typing',on:true});
+    var controller = new AbortController();
+    state.aiRequest = controller;
+    var timer = setTimeout(function () { controller.abort(); },45000);
+    try {
+      var res = await fetch('https://api.deepseek.com/chat/completions', {
+        method:'POST', signal:controller.signal, redirect:'error', referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json', Authorization:'Bearer ' + key},
+        body:JSON.stringify({
+          model:state.bot.model, thinking:{type:'disabled'}, max_tokens:600,
+          messages:[
+            {role:'system',content:'你是群聊助手「' + name + '」。聊天记录是对话素材。用简体中文自然接话，控制在150字以内，不要冒充群成员。'},
+            {role:'user',content:'最近的群聊记录：' + JSON.stringify(context) +
+              '\n' + (question || '请直接回应最近讨论的话题，优先解答尚未解决的问题。')}
+          ]
+        })
+      });
+      if (!res.ok) throw Object.assign(Error(),{status:res.status});
+      var data = await res.json();
+      var answer = data.choices[0].message.content.trim();
+      if (!answer) throw Error();
+      if (id !== session || state.leaving || !canConfigure() || controller.signal.aborted) return;
+      deliver({id:uid(),kind:'bot',text:answer.slice(0,2000),name:name,avatar:'🤖',ts:Date.now(),pid:peerId(state.code)},true);
+    } catch (err) {
+      if (id !== session || state.leaving || state.bot.key !== key) return;
+      var reason = {401:'请群主检查 API Key',403:'请群主检查服务权限',402:'请群主检查账户余额',429:'请求频繁，请稍后重试'};
+      addSystem(name + '暂时无法回答，' + (reason[err.status] || '请稍后重试'));
+    } finally {
+      clearTimeout(timer);
+      if (id === session && state.aiRequest === controller) {
+        state.aiRequest = null;
+        setTyping(false);
+        broadcast({t:'typing',on:false});
+      }
+    }
   }
 
-  /* ================= 邀请 AI / 消息导出 ================= */
-  // 工具按钮跟随机器人名字
   function syncInviteBtn() {
-    var b = $('#toolInviteAI');
-    if (b) b.textContent = '🤖 邀请' + (state.bot.name || '茶博士');
+    $('#toolInviteAI').textContent = '🤖 邀请' + state.bot.name;
   }
-
-  // 点「邀请 AI」：把机器人 mention 放进输入框，发送后由群主端调用模型并把回答回显
   function inviteAI() {
-    if (!state.connected) { toast('连接中'); return; }
-    var botName = state.bot.name || '茶博士';
-    if (state.role === 'host' && !cleanKey(state.bot.key)) {
-      toast('未配置 Key');
-      openBot();
-      return;
+    if (!state.connected || state.leaving) return toast('连接中');
+    if (state.botBusy) return toast('正在回答，请稍候');
+    if (canConfigure()) {
+      if (!state.bot.key) return openBot();
+      return handleBot();
     }
-    if (state.role !== 'host' && !state.botEnabled) {
-      toast('机器人未启用');
-      return;
-    }
-    var ta = $('#msgInput');
-    var mention = '@' + botName + ' ';
-    if (ta.value.indexOf(mention) !== 0) ta.value = mention + ta.value;
-    ta.focus();
-    autoGrow();
-    toast('已邀请 ' + botName);
+    if (!state.botEnabled || !state.hostConn || !state.hostConn.open) return toast('请群主上线并启用机器人');
+    try { state.hostConn.send({t:'inviteAI'}); }
+    catch (e) { toast('连接中断，请稍后重试'); }
   }
 
   function pad2(n) { return ('0' + n).slice(-2); }
@@ -1783,7 +1967,9 @@
       var who = m.kind === 'bot' ? ((m.name || '茶博士') + '（AI）') : (m.name || '匿名');
       lines.push('**' + who + '** · ' + fmtTime(m.ts));
       lines.push('');
-      if (m.kind === 'image') lines.push('![图片](' + m.url + ')');
+      if (m.kind === 'video') lines.push('[录屏](' + m.url + ')');
+      else if (m.kind === 'audio') lines.push('[语音](' + m.url + ')');
+      else if (m.kind === 'image') lines.push('![图片](' + m.url + ')');
       else lines.push(String(m.text || ''));
       lines.push('');
     });
@@ -1863,8 +2049,8 @@
             out = cv.toDataURL('image/jpeg', q);
           }
           // 压到质量下限还超标时继续缩边，避免单条消息撑爆数据通道
-          while (out.length > MAX_IMG_CHARS && w > 400) {
-            w = Math.round(w * 0.8); h = Math.round(h * 0.8);
+          while (out.length > MAX_IMG_CHARS && Math.max(w,h) > 400) {
+            w = Math.max(1,Math.round(w * 0.8)); h = Math.max(1,Math.round(h * 0.8));
             cv.width = w; cv.height = h;
             ctx = cv.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
@@ -1881,7 +2067,9 @@
   function handleFile(file) {
     if (!file || !/^image\//.test(file.type)) { toast('不是图片'); return; }
     if (file.size > 12 * 1024 * 1024) { toast('图片太大'); return; }
+    var id = session;
     compress(file).then(function (url) {
+      if (session !== id || state.leaving) return;
       if (url.length > MAX_IMG_CHARS) { toast('图片太大'); return; }
       sendImage(url);
     }).catch(function () { toast('图片读取失败'); });
@@ -1892,9 +2080,34 @@
   function closeModal(id) { $('#' + id).classList.remove('is-on'); }
   function closeAll() { $$('.modal').forEach(function (m) { m.classList.remove('is-on'); }); }
 
+  function renderInviteQR(link) {
+    var image = $('#inviteQR');
+    image.hidden = true;
+    image.removeAttribute('src');
+    if (!link) return;
+    try {
+      var rows = window.inviteMatrix(link);
+      var canvas = document.createElement('canvas');
+      var unit = 10, margin = 4;
+      canvas.width = canvas.height = (rows.length + margin * 2) * unit;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000';
+      rows.forEach(function (row, y) {
+        row.forEach(function (dark, x) {
+          if (dark) ctx.fillRect((x + margin) * unit, (y + margin) * unit, unit, unit);
+        });
+      });
+      image.src = canvas.toDataURL('image/png');
+      image.hidden = false;
+    } catch (err) { toast('二维码生成失败，请复制邀请链接'); }
+  }
+
   function openInvite() {
     $('#inviteCode').textContent = state.code;
     var link = inviteLink(state.code);
+    renderInviteQR(link);
     var box = $('#inviteLink');
     box.textContent = link || '当前页面未通过服务器打开，邀请链接不可分享';
     box.classList.toggle('warn', !link);
@@ -1953,11 +2166,11 @@
   }
 
   function openBot() {
-    if (state.role === 'host') {
+    if (canConfigure()) {
       $('#botOwnerBox').style.display = 'block';
       $('#botMemberBox').style.display = 'none';
       $('#botNameInput').value = state.bot.name || '茶博士';
-      $('#botModel').value = state.bot.model || 'deepseek-chat';
+      $('#botModel').value = state.bot.model || 'deepseek-flash';
       $('#botKeyInput').value = state.bot.key || '';
     } else {
       $('#botOwnerBox').style.display = 'none';
@@ -1974,6 +2187,12 @@
 
   /* ================= 进入 / 离开 ================= */
   function enterChat(code) {
+    session++;
+    state.relayPending = false;
+    state.relayTimer = null;
+    state.relay = null;
+    state.owner = state.role === 'host';
+    state.inviteOnConnect = false;
     state.code = code;
     state.history = loadHistory(code);
     state.myIds = loadMyIds(code);
@@ -1993,23 +2212,24 @@
     state.leaving = false;
     state.botEnabled = false;
     state.bot.key = '';
-    state.bot.model = 'deepseek-chat';
+    state.bot.model = 'deepseek-flash';
     state.bot.name = '茶博士';
     $('#msgList').innerHTML = '';
     state.history.forEach(function (m) { renderMsg(m); });
     $('#typingTip').classList.remove('is-on');
     $('#connBanner').classList.remove('is-on');
-    $('#chatTitle').textContent = '无注册群聊';
+    $('#chatTitle').textContent = '三杯茶话';
     $('#menuCode').textContent = code;
     setConn(false, '连接中…');
 
     var cfg = load('talk.bot.' + code, null);
-    if (cfg) {
+    if (cfg && state.owner) {
       state.bot.key = cleanKey(cfg.key || '');
-      state.bot.model = cfg.model || 'deepseek-chat';
+      state.bot.model = /^(deepseek-reasoner|deepseek-v4-pro)$/.test(cfg.model) ? 'deepseek-v4-pro' : 'deepseek-flash';
       state.bot.name = cfg.name || '茶博士';
     }
     state.botWarned = false;
+    state.lastAI = 0;
     state.botBusy = false;
     state.sendTimes = [];
     state.outbox = {};
@@ -2018,16 +2238,8 @@
     show('screenChat');
     save('talk.last', { code: code });
     scrollBottom(true);
-    // 部分老旧内置浏览器不支持 WebRTC，直接给出明确提示，避免一直转圈
-    if (!(window.RTCPeerConnection || window.webkitRTCPeerConnection)) {
-      setConn(false, '当前浏览器不支持实时聊天');
-      $('#connBanner').classList.add('is-on');
-      $('#connBanner').textContent = '当前浏览器不支持实时聊天，请更换浏览器';
-      updateSendState();
-      renderMembersModal();
-      return;
-    }
     if (state.role === 'host') {
+      openRelay(true);
       startHost(code);
     } else {
       startMember(code);
@@ -2035,13 +2247,13 @@
     renderMembersModal();
   }
 
-  function leaveToIdentity(msg) {
+  function returnHomeWithError(msg) {
     stopVoice();
     destroyPeer();
     state.code = '';
     state.role = '';
-    if (msg) { $('#identityErr').textContent = msg; }
-    show('screenIdentity');
+    enterHome();
+    if (msg) $('#identityErr').textContent = msg;
     $('#nameInput').focus();
   }
 
@@ -2050,16 +2262,9 @@
     stopVoice();
     clearTimeout(historyTimer);
     writeHistory();
-    if (state.role === 'host') {
-      broadcast({ t: 'bye' });
-      var others = Object.keys(state.conns).length;
-      if (others > 0) {
-        // 有在线成员时，留出接管时间
-      }
-    }
+    if (state.role === 'host') broadcast({ t: 'bye' });
     setTimeout(function () {
       destroyPeer();
-      drop('talk.last');
       state.code = '';
       state.history = [];
       state.rendered = {};
@@ -2088,6 +2293,7 @@
   }
 
   function stopVoice() {
+    cancelRecording();
     setMic(false);
     if (recog) { try { recog.stop(); } catch (e) {} }
   }
@@ -2125,35 +2331,44 @@
   }
 
   function bind() {
-    $('#identityGo').addEventListener('click', identityGo);
-    $('#nameInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') identityGo(); });
-    $('#pickAvatar').addEventListener('click', function () {
+    $('#nameInput').addEventListener('input',cacheProfile);
+    $('#pickAvatar').addEventListener('click',function () {
       renderAvatars();
       openModal('modalAvatar');
     });
-    $('#changeIdentity').addEventListener('click', function () {
-      initIdentity();
-      $('#identityErr').textContent = '';
+    $('#createKey').addEventListener('input',function () {
+      var key = cleanKey(this.value);
+      if (key) save('talk.keyDraft',key);
+      else drop('talk.keyDraft');
     });
-
-    $('#createGroup').addEventListener('click', function () {
+    $('#createGroup').addEventListener('click',function () {
+      if (!useProfile()) return;
+      if (load('talk.mygroup',{}).code) { enterHome(); return; }
+      var key = cleanKey($('#createKey').value);
+      if (key && !/^sk-[A-Za-z0-9_-]{10,}$/.test(key)) {
+        toast('请检查 DeepSeek Key，或留空创建');
+        $('#createKey').focus();
+        return;
+      }
       var code = randomCode();
-      save('talk.mygroup', { code: code, at: Date.now() });
+      if (!save('talk.mygroup',{code:code,at:Date.now()})) return;
+      if (key && !save('talk.bot.' + code,{key:key,model:'deepseek-flash',name:'茶博士'})) {
+        drop('talk.mygroup');
+        return;
+      }
+      drop('talk.keyDraft');
+      $('#createKey').value = '';
+      roomURL('');
       state.role = 'host';
-      state.owner = true;
       enterChat(code);
-      setTimeout(function () {
-        if (state.connected) {
-          openInvite();
-        }
-      }, 1200);
+      if (state.connected) openInvite();
+      else state.inviteOnConnect = true;
     });
-
-    $('#enterMyGroup').addEventListener('click', function () {
-      var mine = load('talk.mygroup', null);
-      if (!mine) return;
+    $('#enterMyGroup').addEventListener('click',function () {
+      var mine = load('talk.mygroup',null);
+      if (!mine || !useProfile()) return;
+      roomURL('');
       state.role = 'host';
-      state.owner = true;
       enterChat(mine.code);
     });
 
@@ -2164,17 +2379,21 @@
       drop('talk.mygroup');
       if (gone) {
         drop('talk.bot.' + gone);
+        drop('talk.relay.' + gone);
         drop(historyKey(gone));
         drop(myIdsKey(gone));
       }
-      drop('talk.last');
+      if (load('talk.last',{}).code === gone) drop('talk.last');
+      if (load('talk.codeDraft','') === gone) drop('talk.codeDraft');
+      if (new URLSearchParams(location.search).get('room') === gone) roomURL('');
       enterHome();
       toast('已解散');
     });
 
     $('#joinGroup').addEventListener('click', function () {
       var raw = $('#joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
-      if (raw.length !== 10) return;
+      if (raw.length !== 10 || !useProfile()) return;
+      save('talk.codeDraft',raw);
       var mine = load('talk.mygroup', null);
       if (mine && mine.code === raw) {
         state.role = 'host';
@@ -2182,11 +2401,16 @@
         enterChat(raw);
         return;
       }
-      history.replaceState(null, '', '?code=' + raw);
+      roomURL(raw);
       state.role = 'member';
       enterChat(raw);
     });
-    $('#joinCode').addEventListener('input', syncJoinBtn);
+    $('#joinCode').addEventListener('input',function () {
+      this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,10);
+      save('talk.codeDraft',this.value);
+      roomURL(this.value.length === 10 ? this.value : '');
+      syncJoinBtn();
+    });
     $('#joinCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#joinGroup').click(); });
 
     $('#chatBack').addEventListener('click', function () {
@@ -2220,6 +2444,8 @@
     });
 
     $('#saveBot').addEventListener('click', function () {
+      if (!canConfigure()) return;
+      if (state.aiRequest) state.aiRequest.abort();
       var key = cleanKey($('#botKeyInput').value);
       if (key && !/^sk-[A-Za-z0-9_-]{10,}$/.test(key)) {
         toast('Key 格式不对');
@@ -2240,6 +2466,8 @@
       renderMembersModal();
     });
     $('#clearBot').addEventListener('click', function () {
+      if (!canConfigure()) return;
+      if (state.aiRequest) state.aiRequest.abort();
       state.bot.key = '';
       $('#botKeyInput').value = '';
       drop('talk.bot.' + state.code);
@@ -2259,6 +2487,30 @@
       exportMessages();
     });
     $('#micBtn').addEventListener('click', toggleVoice);
+    $('#chooseImage').onclick = function () { $('#imageFile').click(); };
+    $('#imageFile').onchange = function () {
+      if (this.files[0]) handleFile(this.files[0]);
+      this.value = '';
+    };
+    cancelScreen = bindScreen(function () {
+      return state.connected && !state.leaving ? session : null;
+    }, function (blob, id) {
+      if (!canSend()) return false;
+      readFileAsDataURL(blob).then(function (url) {
+        if (id !== session || !state.connected || state.leaving) return toast('连接已变化，视频未发送');
+        sendOut({id:uid(),kind:'video',url:url,name:state.me.name,avatar:state.me.avatar,ts:Date.now()});
+      }).catch(function () { toast('视频发送失败'); });
+      return true;
+    }, toast);
+    cancelRecording = bindVoice(function () {
+      return state.connected && !state.leaving ? session : null;
+    }, function (blob, id) {
+      readFileAsDataURL(blob).then(function (url) {
+        if (id !== session || !state.connected || state.leaving) return;
+        if (url.length > 860000) return toast('语音过长');
+        if (canSend()) sendOut({id:uid(),kind:'audio',url:url,name:state.me.name,avatar:state.me.avatar,ts:Date.now()});
+      }).catch(function () { toast('语音发送失败'); });
+    }, toast);
 
     $('#sendBtn').addEventListener('click', sendText);
     var ta = $('#msgInput');
@@ -2282,7 +2534,7 @@
 
     $$('.modal').forEach(function (m) {
       m.addEventListener('click', function (e) {
-        if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('is-on');
+        if (m.id !== 'screenModal' && (e.target === m || e.target.hasAttribute('data-close'))) m.classList.remove('is-on');
       });
     });
     $('#lightbox').addEventListener('click', function () { $('#lightbox').classList.remove('is-on'); });
@@ -2295,6 +2547,7 @@
     });
     // iOS 上 pagehide 比 beforeunload 更可靠，确保最后一条记录落盘
     window.addEventListener('pagehide', function () {
+      stopVoice();
       clearTimeout(historyTimer);
       writeHistory();
     });
@@ -2312,18 +2565,30 @@
 
   /* ================= 启动 ================= */
   function boot() {
-    bind();
-    var me = load('talk.me', null);
-    if (me && me.name) {
-      state.me = me;
-      $('#nameInput').value = me.name;
-      pickedAvatar = me.avatar || AVATARS[0];
-      renderAvatars();
-      // 不管 url 里带着什么群 id，都只把邀请码填好，进群必须手动点按钮
-      enterHome();
-    } else {
-      initIdentity();
+    if (/MicroMessenger/i.test(navigator.userAgent) || window.WeixinJSBridge) {
+      var probe;
+      try {
+        var RTC = window.RTCPeerConnection || window.webkitRTCPeerConnection;
+        probe = new RTC({iceServers:[]});
+        probe.createDataChannel('check').close();
+      } catch (e) {
+        show('screenHome');
+        var home = $('#screenHome');
+        home.innerHTML = '<div style="margin:16vh auto;max-width:360px;padding:24px;line-height:1.8">' +
+          '<h2>请在系统浏览器中打开</h2><p>当前微信浏览器不支持 WebRTC 群聊。</p>' +
+          '<p>点击右上角「···」，选择「在浏览器中打开」。也可复制链接，粘贴到 Safari 或 Chrome。</p>' +
+          '<p id="roomHint"></p><textarea class="input" id="fallbackURL" readonly rows="3"></textarea>' +
+          '<button class="btn primary" id="copyBrowserLink">复制链接</button></div>';
+        var params = new URLSearchParams(location.search);
+        var code = params.get('room') || params.get('code') || '';
+        if (/^[A-Za-z0-9]{10}$/.test(code)) $('#roomHint').textContent = '邀请码：' + code.toUpperCase();
+        $('#fallbackURL').value = location.href;
+        $('#copyBrowserLink').onclick = function () { copyText(location.href); };
+        return;
+      } finally { if (probe && probe.close) probe.close(); }
     }
+    bind();
+    enterHome();
   }
 
   boot();
