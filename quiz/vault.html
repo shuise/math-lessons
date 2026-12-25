@@ -155,6 +155,23 @@
   .statcell .su{font-size:12px;color:var(--faint)}
   .statlines{font-size:14px;color:var(--soft);line-height:1.95}
 
+  /* 打印导出 */
+  #printArea{display:none}
+  @media print{
+    @page{margin:16mm}
+    body.printing{background:#fff}
+    body.printing>*:not(#printArea){display:none !important}
+    body.printing #printArea{display:block}
+    #printArea h2{margin:0 0 18px;font-size:14pt;font-weight:600;color:#1f5f5b;letter-spacing:.5px}
+    #printArea .q{border-bottom:1px solid #d9d9d9;margin:0 0 20px;padding:0 0 14px}
+    #printArea .q:first-child{padding-top:0}
+    #printArea .q:last-child{border-bottom:none;margin-bottom:0}
+    #printArea .q h4{break-after:avoid;page-break-after:avoid}
+    #printArea figure,#printArea .tb{break-inside:avoid;page-break-inside:avoid}
+    #printArea .sol,#printArea .guide{background:#fff;border-left:2px solid #ddd}
+    #printArea .qno{color:#000}
+  }
+
   @media (max-width:600px){
     .wrap{padding:0 12px calc(40px + env(safe-area-inset-bottom))}
     .top-in{padding:8px 12px}
@@ -230,7 +247,7 @@
 <!-- 收藏 -->
 <div class="sheet" id="favSheet" hidden>
   <div class="sheet-in">
-    <div class="sheet-head"><b>收藏 <span id="favCount">0</span></b><span class="spacer"></span><button class="btn" data-close>关闭</button></div>
+    <div class="sheet-head"><b>收藏 <span id="favCount">0</span></b><span class="spacer"></span><button class="btn" data-export="fav" data-only="1">导出题目</button><button class="btn" data-export="fav">导出 PDF</button><button class="btn" data-close>关闭</button></div>
     <div class="sheet-body">
       <div class="kplist" id="favTags" style="margin-bottom:12px"></div>
       <div id="favList"></div>
@@ -241,7 +258,7 @@
 <!-- 已掌握 -->
 <div class="sheet" id="doneSheet" hidden>
   <div class="sheet-in">
-    <div class="sheet-head"><b>已掌握 <span id="doneCount">0</span></b><span class="spacer"></span><button class="btn" data-close>关闭</button></div>
+    <div class="sheet-head"><b>已掌握 <span id="doneCount">0</span></b><span class="spacer"></span><button class="btn" data-export="done" data-only="1">导出题目</button><button class="btn" data-export="done">导出 PDF</button><button class="btn" data-close>关闭</button></div>
     <div class="sheet-body" id="doneList"></div>
   </div>
 </div>
@@ -259,6 +276,8 @@
     </div>
   </div>
 </div>
+
+<div id="printArea"></div>
 
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
@@ -724,6 +743,45 @@ function renderDone(){
   renderMath($('#doneList'));
 }
 
+/* 导出 PDF */
+function favQuestions(){
+  var qs=Array.from(S.fav).map(function(id){ return S.byId.get(id); }).filter(Boolean);
+  return qs.filter(function(q){
+    if(!S.favKps.size) return true;
+    return q.tags.some(function(t){ return S.favKps.has(t); });
+  });
+}
+function exportPDF(kind,onlyQ){
+  var list=kind==='fav'
+    ? favQuestions()
+    : Array.from(S.done).map(function(id){ return S.byId.get(id); }).filter(Boolean);
+  if(!list.length) return;
+  var name=kind==='fav'?'收藏':'已掌握';
+  var area=$('#printArea');
+  area.innerHTML='<h2>'+esc(name)+(onlyQ?'题目':'')+' · 共 '+list.length+' 题</h2>'+
+    list.map(function(q,i){ return cardHTML(q,'main',i); }).join('');
+  if(onlyQ){
+    Array.prototype.forEach.call(area.querySelectorAll('.guide,.sol,.ops'),function(o){ o.parentNode.removeChild(o); });
+  }else{
+    Array.prototype.forEach.call(area.querySelectorAll('.guide,.sol'),function(b){ b.hidden=false; });
+    Array.prototype.forEach.call(area.querySelectorAll('.ops'),function(o){ o.parentNode.removeChild(o); });
+  }
+  renderMath(area);
+  var oldTitle=document.title, oldOverflow=document.body.style.overflow;
+  document.title=name+'题目（'+list.length+'）'+(onlyQ?'':'·含解答');
+  document.body.style.overflow='';
+  document.body.classList.add('printing');
+  function cleanup(){
+    window.removeEventListener('afterprint',cleanup);
+    document.body.classList.remove('printing');
+    document.body.style.overflow=oldOverflow;
+    document.title=oldTitle;
+    area.innerHTML='';
+  }
+  window.addEventListener('afterprint',cleanup);
+  setTimeout(function(){ window.print(); },80);
+}
+
 /* ============ 事件 ============ */
 function syncDoneBtn(card,on){
   if(!card) return;
@@ -874,6 +932,10 @@ $('#btnStat').addEventListener('click',function(){
 setInterval(function(){
   if(!$('#statSheet').hidden) renderStat();
 },1000);
+document.addEventListener('click',function(e){
+  var ex=e.target.closest('[data-export]');
+  if(ex) exportPDF(ex.dataset.export,ex.dataset.only==='1');
+});
 document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
     var sheets=Array.prototype.filter.call(document.querySelectorAll('.sheet'),function(s){ return !s.hidden; });
