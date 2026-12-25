@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 答疑前端对接</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F5F7F6;
+  --surface: #FFFFFF;
+  --ink: #1B2326;
+  --muted: #56646A;
+  --rule: #DCE3E0;
+  --accent: #0B6B6B;
+  --accent-soft: #E1F0EE;
+  --code-bg: #EDF2F0;
+  --code-ink: #1F2B2F;
+  --warn: #9A5B00;
+  --warn-soft: #FBF1DF;
+  --bad: #A33A2B;
+  --grid: rgba(11, 107, 107, 0.06);
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111719;
+    --surface: #182023;
+    --ink: #E3EAE8;
+    --muted: #9AA8A6;
+    --rule: #2A3538;
+    --accent: #5CC2B8;
+    --accent-soft: #173331;
+    --code-bg: #0C1214;
+    --code-ink: #D6E1DE;
+    --warn: #E3AE5A;
+    --warn-soft: #2C2415;
+    --bad: #EE8A7A;
+    --grid: rgba(92, 194, 184, 0.05);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111719;
+  --surface: #182023;
+  --ink: #E3EAE8;
+  --muted: #9AA8A6;
+  --rule: #2A3538;
+  --accent: #5CC2B8;
+  --accent-soft: #173331;
+  --code-bg: #0C1214;
+  --code-ink: #D6E1DE;
+  --warn: #E3AE5A;
+  --warn-soft: #2C2415;
+  --bad: #EE8A7A;
+  --grid: rgba(92, 194, 184, 0.05);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+  padding-inline: 16px;
+}
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-block: 40px 80px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 48px;
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 56px; }
+  nav.toc { position: static !important; }
+}
+
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 24px);
+  align-self: start;
+  font-size: 13px;
+}
+nav.toc .label {
+  font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+}
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: s; }
+nav.toc li { counter-increment: s; }
+nav.toc a {
+  display: flex; gap: 8px; color: var(--muted); text-decoration: none; padding: 3px 0;
+}
+nav.toc a::before { content: counter(s); font-family: var(--font-mono); font-size: 11px; color: var(--accent); min-width: 14px; padding-top: 2px; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); }
+
+main { min-width: 0; display: grid; gap: 56px; }
+header.intro { display: grid; gap: 12px; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.04em; }
+h1 {
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.25; margin: 0; text-wrap: balance;
+}
+h2 {
+  font-family: var(--font-display); font-weight: 700; font-size: 23px; line-height: 1.35; margin: 0;
+  text-wrap: balance; display: flex; align-items: baseline; gap: 12px;
+}
+h2 .num { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--accent); }
+h3 { font-size: 16px; font-weight: 700; margin: 8px 0 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); font-size: 16px; }
+section { display: grid; gap: 16px; scroll-margin-top: 24px; }
+ul.plain { margin: 0; padding-left: 1.2em; max-width: 68ch; display: grid; gap: 6px; }
+code {
+  font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); color: var(--code-ink);
+  padding: 1px 5px; border-radius: 4px;
+}
+
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px;
+  background: var(--rule); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+}
+.facts div { background: var(--surface); padding: 12px 16px; display: grid; gap: 2px; }
+.facts dt { font-size: 12px; color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--font-mono); font-size: 13px; word-break: break-all; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 560px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td.mono, td .mono { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.method {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 4px;
+  background: var(--accent-soft); color: var(--accent); display: inline-block; min-width: 52px; text-align: center;
+}
+.method.sse { background: var(--warn-soft); color: var(--warn); }
+.pill {
+  font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted);
+  white-space: nowrap; display: inline-block;
+}
+.pill.sync { color: var(--accent); border-color: var(--accent); }
+.pill.stream { color: var(--warn); border-color: var(--warn); }
+
+.code {
+  position: relative; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px;
+}
+.code .bar {
+  display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+}
+.code pre {
+  margin: 0; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px;
+  line-height: 1.65; color: var(--code-ink); tab-size: 2;
+}
+.code pre .c { color: var(--muted); }
+.code pre .k { color: var(--accent); }
+button {
+  font: inherit; font-size: 12px; cursor: pointer; border-radius: 6px; border: 1px solid var(--rule);
+  background: var(--surface); color: var(--ink); padding: 4px 10px;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+button.primary:hover { color: var(--bg); filter: brightness(1.08); }
+
+.note {
+  border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0;
+  max-width: 76ch; display: grid; gap: 6px;
+}
+.note strong { color: var(--warn); }
+
+.flow { display: grid; gap: 0; max-width: 760px; }
+.flow .step { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px dashed var(--rule); }
+.flow .step:first-child { border-top: 0; }
+.flow .who { font-family: var(--font-mono); font-size: 12px; color: var(--accent); padding-top: 3px; }
+@media (max-width: 520px) { .flow .step { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* 打字机演示 */
+.demo { border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.demo .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.demo .top .title { font-size: 13px; color: var(--muted); }
+.demo .top .controls { display: flex; gap: 8px; }
+.demo .body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 260px; }
+@media (max-width: 720px) { .demo .body { grid-template-columns: minmax(0, 1fr); } }
+.chat { padding: 16px; display: grid; gap: 12px; align-content: start; }
+.bubble-user {
+  justify-self: end; background: var(--accent-soft); padding: 8px 12px; border-radius: 12px 12px 2px 12px; max-width: 85%;
+}
+.bubble-ai { white-space: pre-wrap; max-width: 100%; }
+.bubble-ai .status { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.cursor {
+  display: inline-block; width: 0.55em; height: 1.1em; vertical-align: -0.18em; margin-left: 1px;
+  background: var(--accent); animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+.wire {
+  background: var(--code-bg); border-left: 1px solid var(--rule); padding: 12px 14px; font-family: var(--font-mono);
+  font-size: 11.5px; line-height: 1.6; overflow: auto; max-height: 320px; color: var(--muted);
+}
+@media (max-width: 720px) { .wire { border-left: 0; border-top: 1px solid var(--rule); } }
+.wire .ev { color: var(--accent); }
+.wire .ev.err { color: var(--bad); }
+.wire .line { white-space: pre; }
+.wire .line.fresh { color: var(--code-ink); }
+
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 16px; }
+</style>
+<style>body { margin: 0; } [hidden] { display: none !important; }</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <div class="label">目录</div>
+    <ol>
+      <li><a href="#overview">基本约定</a></li>
+      <li><a href="#flow">一轮问答的流程</a></li>
+      <li><a href="#api">接口清单</a></li>
+      <li><a href="#events">流式事件</a></li>
+      <li><a href="#reader">读取流的代码</a></li>
+      <li><a href="#demo">逐字输出效果</a></li>
+      <li><a href="#render">渲染回复</a></li>
+      <li><a href="#stop">停止生成</a></li>
+      <li><a href="#errors">错误码</a></li>
+      <li><a href="#history">历史消息</a></li>
+      <li><a href="#admin">后台：学生用量</a></li>
+      <li><a href="#deploy">部署检查</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="intro">
+      <div class="eyebrow">错题本 · AI 答疑 · 前端对接</div>
+      <p class="lede"><a href="frontend-integration-guide.html" style="color: var(--accent)">← 返回前端对接总览</a>（登录与 token、账号状态、错误码、枚举与全部接口入参）</p>
+      <h1>AI 答疑前端对接说明</h1>
+      <p class="lede">后端已经提供会话管理、消息历史、流式回复和学生用量管理接口。本页说明学生端和后台管理端怎么调用这些接口，以及怎么实现 DeepSeek 网页版那样的逐字输出效果。</p>
+    </header>
+
+    <section id="overview">
+      <h2><span class="num">1</span>基本约定</h2>
+      <dl class="facts">
+        <div><dt>接口前缀</dt><dd>/api/math</dd></div>
+        <div><dt>登录凭证</dt><dd>请求头 token</dd></div>
+        <div><dt>普通接口响应</dt><dd>{ code, message, data }</dd></div>
+        <div><dt>成功码</dt><dd>code === 0</dd></div>
+        <div><dt>时间格式</dt><dd>yyyy-MM-dd HH:mm:ss</dd></div>
+        <div><dt>枚举字段</dt><dd>{ label, value }</dd></div>
+      </dl>
+      <ul class="plain">
+        <li>HTTP 状态码一律是 200，成功或失败只看 JSON 里的 <code>code</code>。</li>
+        <li>枚举字段（消息的 <code>role</code>、<code>status</code>）都是对象，例如 <code>{"label":"AI","value":"ASSISTANT"}</code>。做判断用 <code>value</code>，展示用 <code>label</code>。</li>
+        <li><strong>参数错误（<code>code === 40000</code>）时 <code>message</code> 是 JSON 数组串</strong>，一次列出全部有问题的参数，例如 <code>"[\"提问内容不能为空\",\"错题标识过长\"]"</code>，需先 <code>JSON.parse</code>。其余 code 的 <code>message</code> 是普通字符串。统一展示可以写成 <code>code === 40000 ? JSON.parse(message).join('；') : message</code>。</li>
+        <li>字段为空时不会返回 <code>null</code>：字符串返回 <code>""</code>，数字返回 <code>0</code>。例如新建会话的 <code>title</code> 是 <code>""</code>，不限量的用量上限是 <code>0</code>。</li>
+        <li>只有审批通过且未过期的学生能用 AI 答疑。审批中、已禁用、已过期的账号调用时，会返回和其他接口一样的账号状态错误码。</li>
+      </ul>
+    </section>
+
+    <section id="flow">
+      <h2><span class="num">2</span>一轮问答的流程</h2>
+      <div class="flow">
+        <div class="step"><div class="who">前端</div><div>学生点“新对话”时只清空聊天区、不调接口；等学生发出新对话的<strong>第一条消息</strong>时，先调 <code>POST /conversations</code> 拿到会话 <code>id</code>，再立即发送消息。这样学生没说话就离开时不会留下空会话。已有会话时跳过这一步。</div></div>
+        <div class="step"><div class="who">前端</div><div>调用 <code>POST /conversations/{id}/message</code> 发送提问，用 <code>fetch</code> 读取响应流。</div></div>
+        <div class="step"><div class="who">后端 → 前端</div><div>先检查会话归属、用量上限、引用的错题、输入长度、是否已有回复在生成。不通过时直接返回普通 JSON 错误，没有流。</div></div>
+        <div class="step"><div class="who">后端 → 前端</div><div>检查通过后开始推送事件：<code>meta</code> 一次，然后是一连串 <code>delta</code>，最后是 <code>done</code>（出错时改为 <code>error</code>）。</div></div>
+        <div class="step"><div class="who">前端</div><div>每收到一个 <code>delta</code>，就把文本追加到当前回复并重新渲染，末尾显示闪烁光标。</div></div>
+        <div class="step"><div class="who">前端</div><div>收到 <code>done</code> 或 <code>error</code> 后去掉光标，恢复输入框。</div></div>
+      </div>
+    </section>
+
+    <section id="api">
+      <h2><span class="num">3</span>接口清单</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>路径</th><th>说明</th><th>返回 data</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method">GET</span></td><td class="mono">/conversations?current=1&amp;size=20</td><td>会话列表，最近有消息的排在最前。size 最大 100</td><td class="mono">{ records, total, current, size, pages }</td></tr>
+            <tr><td><span class="method">POST</span></td><td class="mono">/conversations</td><td>新建空会话，不需要请求体。建议在学生发出新对话的第一条消息前才调用，避免留下空会话</td><td class="mono">会话对象</td></tr>
+            <tr><td><span class="method">PUT</span></td><td class="mono">/conversations/{id}/title</td><td>重命名，整体替换会话标题。请求体 <code>{"title":"…"}</code>，最多 64 字</td><td class="mono">会话对象</td></tr>
+            <tr><td><span class="method">DELETE</span></td><td class="mono">/conversations/{id}</td><td>删除会话和它的全部消息。会话已经不存在时同样返回成功</td><td class="mono">空</td></tr>
+            <tr><td><span class="method">GET</span></td><td class="mono">/conversations/{id}/message</td><td>会话的全部消息，按发送顺序从早到晚；会话不存在（包括不属于当前学生）时返回空 <code>records</code>，不报错</td><td class="mono">{ records: [消息对象] }</td></tr>
+            <tr><td><span class="method sse">POST</span></td><td class="mono">/conversations/{id}/message</td><td>发送提问，流式返回回复。请求体见下方</td><td class="mono">SSE 事件流</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>会话对象</h3>
+      <div class="code"><div class="bar"><span>JSON</span></div><pre>{
+  "id": "1839201829102018560",
+  "title": "",                              <span class="c">// 首条消息发出前为空，前端可显示“新对话”</span>
+  "lastMessageAt": "2026-09-25 10:12:03",
+  "createdAt": "2026-09-25 10:12:03"
+}</pre></div>
+
+      <h3>发送提问的请求体</h3>
+      <div class="code"><div class="bar"><span>JSON</span></div><pre>{
+  "content": "这道题为什么不能直接两边同时除以 x？",   <span class="c">// 必填，最多 5000 字</span>
+  "uniqueCode": "exams/exam-stage1.html|h3"      <span class="c">// 可选：引用一道错题，值与记录错题时提交的 uniqueCode 相同</span>
+}</pre></div>
+      <ul class="plain">
+        <li><strong>正文最多 5000 字</strong>，超出返回 <code>40000</code>。建议输入框直接设 <code>maxlength="5000"</code> 并显示字数。</li>
+        <li>引用错题时传该错题的 <code>uniqueCode</code>，后端会把错题内容作为背景一起发给 AI。错题内容不计入 5000 字，但计入下面的上下文上限。后端会在这条消息上保存当时的错题内容，之后错题被修改或删除也不影响这段对话。</li>
+        <li>本次提问加上引用的错题超出上下文上限时返回 <code>40003</code>，一般是错题内容太长，提示学生不引用错题、直接描述题目即可。</li>
+      </ul>
+      <h3>会话标题怎么来</h3>
+      <ul class="plain">
+        <li>新建会话时标题为空（接口返回 <code>""</code>），侧栏可以先显示“新对话”。</li>
+        <li>学生发出<strong>第一条提问</strong>时，后端在调用 AI 之前，就把提问开头的 30 个字作为标题保存（换行和连续空格合并为一个空格）。</li>
+        <li>标题随流式回复的第一个事件 <code>meta</code> 返回，比 AI 回复的第一个字还早。前端收到后直接用 <code>meta</code> 里的 <code>title</code> 刷新侧栏，不需要再查一次会话列表。</li>
+        <li>标题不是 AI 生成的：DeepSeek 的对话接口不会返回标题，本系统也不额外调用模型总结标题，因此不产生额外用量。</li>
+        <li>只有标题为空时才会自动生成。学生通过 <code>PUT /conversations/{id}/title</code> 改过标题后，后续提问不会再覆盖。</li>
+      </ul>
+      <h3>上下文怎么带</h3>
+      <ul class="plain">
+        <li>每次提问，后端会从最近的对话往前，一问一答成对地带上历史，<strong>总量不超过 32K token</strong>（约 5 万个汉字），同时历史不超过 2MB。超出部分的更早对话不再带上，AI 也就“记不得”了。</li>
+        <li>失败的回复、没有回复的提问不会被带上。</li>
+        <li>前端不需要自己截断历史。会话很长时，可以在界面上提示“对话较长，较早的内容 AI 可能不记得，建议新开对话”。</li>
+      </ul>
+    </section>
+
+    <section id="events">
+      <h2><span class="num">4</span>流式事件</h2>
+      <p>发送提问的响应有两种可能，用响应头 <code>Content-Type</code> 区分：</p>
+      <ul class="plain">
+        <li><code>application/json</code>：检查没通过，还没开始生成。按普通接口的 <code>{code, message}</code> 处理。</li>
+        <li><code>text/event-stream</code>：已经开始生成。每个事件由 <code>event:</code> 行和 <code>data:</code> 行组成，事件之间空一行。每个 <code>data</code> 也是 <code>{code, message, data}</code> 结构。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>事件</th><th>次数</th><th>data.data 内容</th><th>前端处理</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">meta</td><td>1 次，最先到</td><td class="mono">{ conversationId, userMessageId, title }</td><td>用 <code>title</code> 更新侧栏的会话名（首条消息时后端会自动取提问开头作为标题）</td></tr>
+            <tr><td class="mono">delta</td><td>多次</td><td class="mono">{ content }</td><td>把 <code>content</code> 追加到当前回复</td></tr>
+            <tr><td class="mono">done</td><td>0 或 1 次</td><td class="mono">{ assistantMessageId, status, finishReason }</td><td>去掉光标。<code>finishReason</code> 为 <code>length</code> 时提示“回答过长已截断”，为 <code>content_filter</code> 时提示“内容未通过审核”</td></tr>
+            <tr><td class="mono">error</td><td>0 或 1 次</td><td class="mono">code ≠ 0，message 为提示文字</td><td>去掉光标，在回复下方展示 <code>message</code>，已输出的部分保留</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code"><div class="bar"><span>响应原文示例</span></div><pre>event:meta
+data:{"code":0,"message":"ok!","data":{"conversationId":"18392…","userMessageId":"18392…","title":"这道题为什么不能直接两边同时除以 x？"}}
+
+event:delta
+data:{"code":0,"message":"ok!","data":{"content":"因为"}}
+
+event:delta
+data:{"code":0,"message":"ok!","data":{"content":" $x$ 可能等于 0"}}
+
+event:done
+data:{"code":0,"message":"ok!","data":{"assistantMessageId":"18392…","status":{"label":"已完成","value":"COMPLETED"},"finishReason":"stop"}}</pre></div>
+    </section>
+
+    <section id="reader">
+      <h2><span class="num">5</span>读取流的代码</h2>
+      <div class="note">
+        <div><strong>不能用 EventSource。</strong>浏览器自带的 EventSource 只能发 GET 请求，也不能设置 <code>token</code> 请求头。请用 <code>fetch</code> 加 <code>response.body.getReader()</code>。</div>
+      </div>
+      <div class="code">
+        <div class="bar"><span>chat-stream.js</span><button type="button" data-copy="code-reader">复制</button></div>
+<pre id="code-reader"><span class="c">/**
+ * 发送提问并逐段接收回复。
+ * handlers: { onMeta, onDelta, onDone, onError }
+ * 返回 AbortController，调用 abort() 即“停止生成”。
+ */</span>
+<span class="k">export function</span> sendMessage({ baseUrl, token, conversationId, content, uniqueCode }, handlers) {
+  <span class="k">const</span> controller = <span class="k">new</span> AbortController();
+
+  (<span class="k">async</span> () =&gt; {
+    <span class="k">let</span> resp;
+    <span class="k">try</span> {
+      resp = <span class="k">await</span> fetch(`${baseUrl}/api/math/conversations/${conversationId}/message`, {
+        method: <span class="k">'POST'</span>,
+        signal: controller.signal,
+        headers: { <span class="k">'Content-Type'</span>: <span class="k">'application/json'</span>, token },
+        body: JSON.stringify({ content, uniqueCode }),
+      });
+    } <span class="k">catch</span> (e) {
+      <span class="k">if</span> (e.name !== <span class="k">'AbortError'</span>) handlers.onError?.({ code: -1, message: <span class="k">'网络异常，请检查网络后重试'</span> });
+      <span class="k">return</span>;
+    }
+
+    <span class="c">// 检查没通过：后端直接返回普通 JSON，没有流</span>
+    <span class="k">if</span> (!resp.headers.get(<span class="k">'Content-Type'</span>)?.includes(<span class="k">'text/event-stream'</span>)) {
+      <span class="k">const</span> result = <span class="k">await</span> resp.json();
+      <span class="c">// 40000 时 message 是 JSON 数组串，解析后拼成一句再交给界面</span>
+      <span class="k">const</span> message = result.code === 40000 ? JSON.parse(result.message).join(<span class="k">'；'</span>) : result.message;
+      handlers.onError?.({ ...result, message });
+      <span class="k">return</span>;
+    }
+
+    <span class="k">const</span> reader = resp.body.pipeThrough(<span class="k">new</span> TextDecoderStream()).getReader();
+    <span class="k">let</span> buffer = <span class="k">''</span>;
+    <span class="k">try</span> {
+      <span class="k">for</span> (;;) {
+        <span class="k">const</span> { value, done } = <span class="k">await</span> reader.read();
+        <span class="k">if</span> (done) <span class="k">break</span>;
+        buffer += value.replace(/\r\n/g, <span class="k">'\n'</span>);
+        <span class="c">// 一次 read 可能包含半个事件或多个事件，按空行切分，剩下的留到下一轮</span>
+        <span class="k">let</span> sep;
+        <span class="k">while</span> ((sep = buffer.indexOf(<span class="k">'\n\n'</span>)) &gt;= 0) {
+          dispatch(buffer.slice(0, sep), handlers);
+          buffer = buffer.slice(sep + 2);
+        }
+      }
+    } <span class="k">catch</span> (e) {
+      <span class="k">if</span> (e.name !== <span class="k">'AbortError'</span>) handlers.onError?.({ code: -1, message: <span class="k">'连接中断，请重试'</span> });
+    }
+  })();
+
+  <span class="k">return</span> controller;
+}
+
+<span class="k">function</span> dispatch(rawEvent, handlers) {
+  <span class="k">let</span> name = <span class="k">'message'</span>;
+  <span class="k">const</span> dataLines = [];
+  <span class="k">for</span> (<span class="k">const</span> line <span class="k">of</span> rawEvent.split(<span class="k">'\n'</span>)) {
+    <span class="k">if</span> (line.startsWith(<span class="k">'event:'</span>)) name = line.slice(6).trim();
+    <span class="k">else if</span> (line.startsWith(<span class="k">'data:'</span>)) dataLines.push(line.slice(5));
+  }
+  <span class="k">if</span> (dataLines.length === 0) <span class="k">return</span>;
+  <span class="k">const</span> result = JSON.parse(dataLines.join(<span class="k">'\n'</span>));   <span class="c">// { code, message, data }</span>
+  <span class="k">switch</span> (name) {
+    <span class="k">case</span> <span class="k">'meta'</span>:  handlers.onMeta?.(result.data); <span class="k">break</span>;
+    <span class="k">case</span> <span class="k">'delta'</span>: handlers.onDelta?.(result.data.content); <span class="k">break</span>;
+    <span class="k">case</span> <span class="k">'done'</span>:  handlers.onDone?.(result.data); <span class="k">break</span>;
+    <span class="k">case</span> <span class="k">'error'</span>: handlers.onError?.(result); <span class="k">break</span>;
+  }
+}</pre>
+      </div>
+
+      <h3>调用示例</h3>
+      <div class="code">
+        <div class="bar"><span>用法</span><button type="button" data-copy="code-usage">复制</button></div>
+<pre id="code-usage"><span class="k">let</span> answer = <span class="k">''</span>;
+<span class="k">const</span> controller = sendMessage(
+  { baseUrl: API_BASE, token, conversationId, content: input.value, uniqueCode },
+  {
+    onMeta:  ({ title }) =&gt; updateConversationTitle(conversationId, title),
+    onDelta: (text) =&gt; { answer += text; scheduleRender(answer); },
+    onDone:  ({ finishReason }) =&gt; finishReply(finishReason),
+    onError: ({ message }) =&gt; failReply(message),
+  },
+);
+stopButton.onclick = () =&gt; { controller.abort(); markStopped(); };</pre>
+      </div>
+    </section>
+
+    <section id="demo">
+      <h2><span class="num">6</span>逐字输出效果</h2>
+      <p>下面用一段本地模拟的事件流演示效果：左边是学生看到的界面，右边是同时收到的事件。可以在生成过程中点“停止生成”。</p>
+      <div class="demo">
+        <div class="top">
+          <span class="title">模拟回放，不会请求后端</span>
+          <div class="controls">
+            <button type="button" id="demo-play" class="primary">开始回放</button>
+            <button type="button" id="demo-stop" disabled>停止生成</button>
+          </div>
+        </div>
+        <div class="body">
+          <div class="chat" id="demo-chat" aria-live="polite">
+            <div class="bubble-user">解方程 x² = 2x 时，为什么不能两边同时除以 x？</div>
+            <div class="bubble-ai" id="demo-ai">点“开始回放”查看逐字输出。</div>
+          </div>
+          <div class="wire" id="demo-wire" aria-label="收到的事件"></div>
+        </div>
+      </div>
+      <h3>闪烁光标的写法</h3>
+      <div class="code">
+        <div class="bar"><span>CSS</span><button type="button" data-copy="code-cursor">复制</button></div>
+<pre id="code-cursor">.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  vertical-align: -0.18em;
+  background: currentColor;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }</pre>
+      </div>
+      <p>生成期间把 <code>&lt;span class="cursor"&gt;&lt;/span&gt;</code> 放在渲染结果的最后一个块元素末尾，收到 <code>done</code> 或 <code>error</code>、或学生点停止后移除。</p>
+    </section>
+
+    <section id="render">
+      <h2><span class="num">7</span>渲染回复</h2>
+      <ul class="plain">
+        <li>AI 回复是 Markdown，数学公式用 LaTeX：行内公式 <code>$…$</code>，独立公式 <code>$$…$$</code>。建议用 markdown-it 加 KaTeX 插件（如 markdown-it-texmath）渲染。</li>
+        <li><strong>必须关闭原始 HTML</strong>（markdown-it 的 <code>html: false</code>），否则回复里的 HTML 会被执行，存在 XSS 风险。</li>
+        <li>delta 很密集，不要每收到一段就渲染一次。用 <code>requestAnimationFrame</code> 合并：一帧内只渲染最新的完整文本。</li>
+        <li>生成过程中公式可能只输出了一半，这时 KaTeX 渲染会失败。把 KaTeX 的 <code>throwOnError</code> 设为 <code>false</code>，半截公式会先显示成原文，补全后自动变成公式。</li>
+        <li>学生正在往上翻看时不要自动滚到底部；只有视图本来就在底部附近时才跟随滚动。</li>
+      </ul>
+      <div class="code">
+        <div class="bar"><span>合并渲染</span><button type="button" data-copy="code-raf">复制</button></div>
+<pre id="code-raf"><span class="k">let</span> pendingText = <span class="k">null</span>;
+<span class="k">function</span> scheduleRender(text) {
+  <span class="k">const</span> firstInFrame = pendingText === <span class="k">null</span>;
+  pendingText = text;
+  <span class="k">if</span> (!firstInFrame) <span class="k">return</span>;
+  requestAnimationFrame(() =&gt; {
+    replyEl.innerHTML = md.render(pendingText);   <span class="c">// md = markdownit({ html: false }).use(texmath, { engine: katex })</span>
+    appendCursor(replyEl);
+    pendingText = <span class="k">null</span>;
+  });
+}</pre>
+      </div>
+    </section>
+
+    <section id="stop">
+      <h2><span class="num">8</span>停止生成</h2>
+      <ul class="plain">
+        <li>调用 <code>controller.abort()</code> 即可，不需要额外的停止接口。后端发现连接断开后会立刻中止 DeepSeek 的生成。</li>
+        <li>已经输出的内容会保存下来，状态是“已停止”（<code>INTERRUPTED</code>）。这种情况<strong>不会收到 done 事件</strong>，前端要在点击停止时自己更新界面。</li>
+        <li>后端要在下一段文本到达时才能发现连接已断开，通常只需要零点几秒。如果学生停止后马上再发，偶尔会收到 <code>40303</code>（上一条回复还在生成中）。建议等 1 秒自动重试一次，再不行就提示学生。</li>
+        <li>同一个学生同一时间只能有一个回复在生成，包括在不同设备或不同标签页。生成中请禁用发送按钮。</li>
+      </ul>
+    </section>
+
+    <section id="errors">
+      <h2><span class="num">9</span>错误码</h2>
+      <p>下表的“出现位置”说明错误从哪里来：<span class="pill sync">JSON</span> 表示直接返回普通 JSON，<span class="pill stream">error 事件</span> 表示流开始后通过 error 事件推送。所有错误都可以直接展示 <code>message</code>。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>code</th><th>含义</th><th>出现位置</th><th>建议处理</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">40000</td><td>参数错误。<code>message</code> 为 JSON 数组字符串，一次列出全部问题，如 <code>"[\"提问内容不能为空\",\"错题标识过长\"]"</code>，需先 <code>JSON.parse</code>；类型不对、缺少参数等提示为“xxx 不合规”</td><td><span class="pill sync">JSON</span></td><td>逐条展示或拼接展示</td></tr>
+            <tr><td class="mono">40001</td><td>发送消息、重命名等写操作时会话不存在，或 <code>uniqueCode</code> 对应的错题不存在（包括不属于当前学生）；查询接口不返回此码</td><td><span class="pill sync">JSON</span></td><td>刷新会话列表或错题列表</td></tr>
+            <tr><td class="mono">40003</td><td>本次提问加上引用的错题超出上下文上限</td><td><span class="pill sync">JSON</span> <span class="pill stream">error 事件</span></td><td>提示不引用错题、直接描述题目</td></tr>
+            <tr><td class="mono">40303</td><td>上一条回复还在生成中</td><td><span class="pill sync">JSON</span></td><td>见“停止生成”，等 1 秒重试一次</td></tr>
+            <tr><td class="mono">40304</td><td>用量已达上限，message 固定为“AI 答疑用量已达上限”，不说明是哪一项上限</td><td><span class="pill sync">JSON</span></td><td>直接展示 message。上限按最近 N 小时滚动统计，没有固定的清零时刻，不要写“明天再来”</td></tr>
+            <tr><td class="mono">50002</td><td>AI 服务不可用（服务配置或账户问题）</td><td><span class="pill sync">JSON</span> <span class="pill stream">error 事件</span></td><td>提示稍后重试；需要后端排查</td></tr>
+            <tr><td class="mono">50003</td><td>AI 服务繁忙（并发已满、DeepSeek 限流或超时）</td><td><span class="pill sync">JSON</span> <span class="pill stream">error 事件</span></td><td>提供“重新发送”按钮</td></tr>
+            <tr><td class="mono">59999</td><td>未知错误</td><td><span class="pill stream">error 事件</span></td><td>提供“重新发送”按钮</td></tr>
+            <tr><td class="mono">40101 等</td><td>未登录、账号审批中、已禁用、已过期</td><td><span class="pill sync">JSON</span></td><td>沿用现有的登录和账号状态处理</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="history">
+      <h2><span class="num">10</span>历史消息</h2>
+      <p>打开一个会话时调用 <code>GET /conversations/{id}/message</code>，学生提问和 AI 回复按时间交替排列。</p>
+      <div class="code"><div class="bar"><span>消息对象</span></div><pre>{
+  "id": "18392…",
+  "role":   { "label": "AI", "value": "ASSISTANT" },       <span class="c">// USER 或 ASSISTANT</span>
+  "content": "因为 $x$ 可能等于 0 …",
+  "quotedQuestionUniqueCode": "",                        <span class="c">// 引用的错题 uniqueCode，仅学生消息可能有值</span>
+  "quotedQuestionContent": "",                           <span class="c">// 引用错题当时的内容，格式与错题记录的 content 相同</span>
+  "status": { "label": "已完成", "value": "COMPLETED" },
+  "createdAt": "2026-09-25 10:12:05"
+}</pre></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>status.value</th><th>含义</th><th>展示建议</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">COMPLETED</td><td>正常完成</td><td>正常展示</td></tr>
+            <tr><td class="mono">INTERRUPTED</td><td>学生停止了生成</td><td>展示已有内容，末尾标注“已停止”</td></tr>
+            <tr><td class="mono">FAILED</td><td>生成失败，内容可能为空或只有一部分</td><td>标注“生成失败”，提供“重新发送”。这条回复不会作为后续对话的上下文</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="plain">
+        <li>引用了错题的学生消息，<code>quotedQuestionContent</code> 就是错题记录里的 <code>content</code> 原文，可以复用错题本现有的展示组件，折叠显示在提问上方。</li>
+        <li>新建但还没发过消息的会话也会出现在列表里。学生连点“新对话”时，可以先复用列表最上面那个标题为空的会话。</li>
+      </ul>
+    </section>
+
+    <section id="admin">
+      <h2><span class="num">11</span>后台：学生用量设置</h2>
+      <p>管理员可以在学生列表里给每个学生单独设置 AI 答疑用量，并查看每天的用量。</p>
+      <h3>默认用量</h3>
+      <dl class="facts">
+        <div><dt>统计窗口</dt><dd>最近 24 小时（滚动）</dd></div>
+        <div><dt>提问次数上限</dt><dd>100 次</dd></div>
+        <div><dt>token 上限</dt><dd>300000（输入 + 输出）</dd></div>
+      </dl>
+      <ul class="plain">
+        <li>没有单独设置的学生都按这套默认值。两项分别统计，<strong>任一项先达到上限就不能继续提问</strong>，返回 <code>40304</code>。</li>
+        <li>只有真正调用了 AI 并产生消耗的提问才计 1 次：正常完成、中途停止、失败但已输出部分内容都算；参数错误、已达上限等被直接拒绝的请求不算。</li>
+        <li>token 包含输入和输出。每轮都会重新发送带上的历史对话，所以同一会话越聊越长，每轮消耗的 token 也越多。</li>
+        <li>上限在提问前检查、回复结束后才记账，所以最后一次提问可能让用量略微超出上限。</li>
+        <li>默认值在后端配置文件的 <code>deepseek.default-usage-limit.*</code> 中调整。</li>
+      </ul>
+      <div class="note">
+        <div><strong>用量按滚动窗口统计。</strong>“24 小时内 50 次”指的是任意时刻往前数 24 小时内最多 50 次，不是每天 0 点清零。所以列表里的“今日用量”（0 点起）和“是否达到上限”不是同一个口径。</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>方法</th><th>路径</th><th>说明</th><th>返回 data</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method">GET</span></td><td class="mono">/admin/user</td><td>学生列表（分页），每项含 <code>aiUsageLimit</code> 和 <code>aiTodayUsage</code>；昵称、状态、过期日期等筛选参数见前端对接总览</td><td class="mono">分页结构</td></tr>
+            <tr><td><span class="method">PUT</span></td><td class="mono">/admin/user/{id}/ai/limit</td><td>单独设置用量，三项整体覆盖</td><td class="mono">aiUsageLimit</td></tr>
+            <tr><td><span class="method">DELETE</span></td><td class="mono">/admin/user/{id}/ai/limit</td><td>清除单独设置，恢复默认值</td><td class="mono">空</td></tr>
+            <tr><td><span class="method">GET</span></td><td class="mono">/admin/user/{id}/ai/daily?dateStart=&amp;dateEnd=</td><td>按天查询用量，<code>dateStart</code> / <code>dateEnd</code> 为统计日期，格式 yyyy-MM-dd，闭区间，可只传一端，最长 366 天；不传时返回最近 30 天。没有用量的日期也会返回，值为 0；按日期倒序返回（最新日期在前）；学生不存在时返回空 <code>records</code></td><td class="mono">{ records: [{ date, tokens, chats }] }</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>列表中的用量字段</h3>
+      <div class="code"><div class="bar"><span>JSON，学生列表 records 中的一项（节选）</span></div><pre>{
+  "id": "1839…",
+  "nickname": "小明",
+  "aiUsageLimit": {
+    "custom": true,          <span class="c">// true：单独设置；false：使用默认值</span>
+    "windowHours": 24,       <span class="c">// 统计最近多少小时</span>
+    "maxTokens": 0,          <span class="c">// 0 表示不限</span>
+    "maxChats": 50           <span class="c">// 0 表示不限</span>
+  },
+  "aiTodayUsage": { "tokens": 34120, "chats": 12 }   <span class="c">// 今天 0 点起</span>
+}</pre></div>
+
+      <h3>设置用量的请求体</h3>
+      <div class="code"><div class="bar"><span>PUT /admin/user/{id}/ai/limit</span></div><pre>{
+  "windowHours": 24,     <span class="c">// 必填，1 到 8760（一年）</span>
+  "maxTokens": 200000,   <span class="c">// 可选，不传表示 token 不限</span>
+  "maxChats": 50         <span class="c">// 可选，不传表示次数不限；两项都不传即该学生不限量</span>
+}</pre></div>
+
+      <h3>管理页交互建议</h3>
+      <ul class="plain">
+        <li>列表加一列“AI 用量”：第一行显示今日用量，如“今日 12 次 · 3.4 万 token”；第二行显示上限，如“24 小时内 50 次”，并用标签区分“默认”和“自定义”。</li>
+        <li>点击后打开设置弹窗：统计窗口提供 24 小时、7 天（168）、30 天（720）三个快捷选项，也允许手填小时数；token 上限和次数上限都可以留空，留空表示不限。再提供一个“恢复默认”按钮，调用 DELETE 接口。</li>
+        <li>学生详情里可以用 <code>/ai/daily</code> 画最近 30 天的每日柱状图，接口已经补齐了没有用量的日期；接口按日期倒序返回，按时间轴从左到右画图时需先反转数组。</li>
+        <li>用量从流水统计，学生删除会话不会减少用量。</li>
+      </ul>
+    </section>
+
+    <section id="deploy">
+      <h2><span class="num">12</span>部署检查</h2>
+      <p>如果本地正常、线上却一次性吐出整段回复，基本是代理在缓冲响应。后端已经返回 <code>X-Accel-Buffering: no</code>，Nginx 仍需确认以下配置：</p>
+      <div class="code">
+        <div class="bar"><span>nginx.conf</span><button type="button" data-copy="code-nginx">复制</button></div>
+<pre id="code-nginx">location /api/math/ {
+    proxy_pass http://math_backend;
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_buffering off;          <span class="c"># 不缓冲，事件到了就下发</span>
+    proxy_read_timeout 660s;      <span class="c"># 单次回复最长 10 分钟，这里要更长</span>
+    gzip off;                     <span class="c"># 压缩也会攒数据</span>
+}</pre>
+      </div>
+      <ul class="plain">
+        <li>跨域：后端已放行 GET/POST/PUT/PATCH/DELETE 方法，允许 <code>token</code> 请求头，并暴露 <code>token</code> 响应头。前端域名需要在后端 <code>CORS_ALLOWED_ORIGINS</code> 里配置。</li>
+        <li>用浏览器开发者工具的 Network 面板查看这个请求：响应应该一段一段增长，而不是最后一次性出现。</li>
+      </ul>
+    </section>
+
+    <footer>对应后端代码：<code>AiConversationController</code>、<code>AiChatService</code>。接口变动以后端 Swagger 文档为准。</footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  // 复制按钮:剪贴板不可用时退回到选中文本,方便手动复制
+  document.querySelectorAll('button[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      var text = el.innerText;
+      var done = function (label) { btn.textContent = label; setTimeout(function () { btn.textContent = '复制'; }, 1500); };
+      var selectFallback = function () {
+        var range = document.createRange(); range.selectNodeContents(el);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        done('已选中');
+      };
+      try {
+        navigator.clipboard.writeText(text).then(function () { done('已复制'); }, selectFallback);
+      } catch (e) { selectFallback(); }
+    });
+  });
+
+  // 逐字输出演示:按真实事件格式生成模拟流
+  var answer = '因为 x 可能等于 0。\n\n两边同时除以 x，相当于默认了 x ≠ 0，会把 x = 0 这个解丢掉。\n\n正确做法是移项后因式分解：\nx² − 2x = 0\nx(x − 2) = 0\n所以 x = 0 或 x = 2。\n\n以后遇到“两边约去同一个式子”时，先问自己：它可能为 0 吗？';
+  var chunks = [];
+  for (var i = 0; i < answer.length;) {
+    var size = 1 + Math.floor(Math.random() * 3);
+    chunks.push(answer.slice(i, i + size));
+    i += size;
+  }
+  var playBtn = document.getElementById('demo-play');
+  var stopBtn = document.getElementById('demo-stop');
+  var ai = document.getElementById('demo-ai');
+  var wire = document.getElementById('demo-wire');
+  var timer = null;
+  var text = '';
+
+  function logEvent(name, data, isError) {
+    var prev = wire.querySelectorAll('.line.fresh');
+    prev.forEach(function (n) { n.classList.remove('fresh'); });
+    var line = document.createElement('div');
+    line.className = 'line fresh';
+    var ev = document.createElement('span');
+    ev.className = 'ev' + (isError ? ' err' : '');
+    ev.textContent = 'event:' + name;
+    line.appendChild(ev);
+    line.appendChild(document.createTextNode('\ndata:' + JSON.stringify(data)));
+    wire.appendChild(line);
+    wire.scrollTop = wire.scrollHeight;
+  }
+  function render(withCursor, status) {
+    ai.textContent = text;
+    if (withCursor) {
+      var c = document.createElement('span'); c.className = 'cursor'; c.setAttribute('aria-hidden', 'true');
+      ai.appendChild(c);
+    }
+    if (status) {
+      var s = document.createElement('span'); s.className = 'status'; s.textContent = status;
+      ai.appendChild(s);
+    }
+  }
+  function finish() {
+    clearTimeout(timer); timer = null;
+    playBtn.disabled = false; stopBtn.disabled = true;
+    playBtn.textContent = '再放一次';
+  }
+  function play() {
+    text = ''; wire.textContent = '';
+    playBtn.disabled = true; stopBtn.disabled = false;
+    logEvent('meta', { code: 0, message: 'ok!', data: { conversationId: '1839…', userMessageId: '1839…', title: '解方程 x² = 2x 时，为什么不能两边同时除以 x？' } });
+    render(true);
+    var index = 0;
+    (function next() {
+      if (index >= chunks.length) {
+        logEvent('done', { code: 0, message: 'ok!', data: { assistantMessageId: '1839…', status: { label: '已完成', value: 'COMPLETED' }, finishReason: 'stop' } });
+        render(false);
+        finish();
+        return;
+      }
+      var piece = chunks[index++];
+      text += piece;
+      logEvent('delta', { code: 0, message: 'ok!', data: { content: piece } });
+      render(true);
+      timer = setTimeout(next, 40 + Math.random() * 60);
+    })();
+  }
+  playBtn.addEventListener('click', play);
+  stopBtn.addEventListener('click', function () {
+    finish();
+    render(false, '已停止');
+    var line = document.createElement('div');
+    line.className = 'line fresh';
+    line.textContent = '（前端调用 abort()，连接断开，不会再收到 done）';
+    wire.appendChild(line);
+    wire.scrollTop = wire.scrollHeight;
+  });
+})();
+</script>
+</body>
+</html>

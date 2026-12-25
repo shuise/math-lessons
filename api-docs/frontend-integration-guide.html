@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>错题本前端对接总览</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #F5F7F6;
+  --surface: #FFFFFF;
+  --ink: #1B2326;
+  --muted: #56646A;
+  --rule: #DCE3E0;
+  --accent: #0B6B6B;
+  --accent-soft: #E1F0EE;
+  --code-bg: #EDF2F0;
+  --code-ink: #1F2B2F;
+  --warn: #9A5B00;
+  --warn-soft: #FBF1DF;
+  --bad: #A33A2B;
+  --grid: rgba(11, 107, 107, 0.06);
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111719;
+    --surface: #182023;
+    --ink: #E3EAE8;
+    --muted: #9AA8A6;
+    --rule: #2A3538;
+    --accent: #5CC2B8;
+    --accent-soft: #173331;
+    --code-bg: #0C1214;
+    --code-ink: #D6E1DE;
+    --warn: #E3AE5A;
+    --warn-soft: #2C2415;
+    --bad: #EE8A7A;
+    --grid: rgba(92, 194, 184, 0.05);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111719;
+  --surface: #182023;
+  --ink: #E3EAE8;
+  --muted: #9AA8A6;
+  --rule: #2A3538;
+  --accent: #5CC2B8;
+  --accent-soft: #173331;
+  --code-bg: #0C1214;
+  --code-ink: #D6E1DE;
+  --warn: #E3AE5A;
+  --warn-soft: #2C2415;
+  --bad: #EE8A7A;
+  --grid: rgba(92, 194, 184, 0.05);
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.75;
+  padding-inline: 16px;
+}
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-block: 40px 80px;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 48px;
+}
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 56px; }
+  nav.toc { position: static !important; }
+}
+
+nav.toc {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 24px);
+  align-self: start;
+  font-size: 13px;
+}
+nav.toc .label {
+  font-size: 11px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+}
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: s; }
+nav.toc li { counter-increment: s; }
+nav.toc a {
+  display: flex; gap: 8px; color: var(--muted); text-decoration: none; padding: 3px 0;
+}
+nav.toc a::before { content: counter(s); font-family: var(--font-mono); font-size: 11px; color: var(--accent); min-width: 14px; padding-top: 2px; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); }
+
+main { min-width: 0; display: grid; gap: 56px; }
+header.intro { display: grid; gap: 12px; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 0.04em; }
+h1 {
+  font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.25; margin: 0; text-wrap: balance;
+}
+h2 {
+  font-family: var(--font-display); font-weight: 700; font-size: 23px; line-height: 1.35; margin: 0;
+  text-wrap: balance; display: flex; align-items: baseline; gap: 12px;
+}
+h2 .num { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--accent); }
+h3 { font-size: 16px; font-weight: 700; margin: 8px 0 0; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); font-size: 16px; }
+section { display: grid; gap: 16px; scroll-margin-top: 24px; }
+ul.plain { margin: 0; padding-left: 1.2em; max-width: 68ch; display: grid; gap: 6px; }
+code {
+  font-family: var(--font-mono); font-size: 0.88em; background: var(--code-bg); color: var(--code-ink);
+  padding: 1px 5px; border-radius: 4px;
+}
+
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1px;
+  background: var(--rule); border: 1px solid var(--rule); border-radius: 8px; overflow: hidden;
+}
+.facts div { background: var(--surface); padding: 12px 16px; display: grid; gap: 2px; }
+.facts dt { font-size: 12px; color: var(--muted); }
+.facts dd { margin: 0; font-family: var(--font-mono); font-size: 13px; word-break: break-all; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 560px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td.mono, td .mono { font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.method {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 500; padding: 2px 6px; border-radius: 4px;
+  background: var(--accent-soft); color: var(--accent); display: inline-block; min-width: 52px; text-align: center;
+}
+.method.sse { background: var(--warn-soft); color: var(--warn); }
+.pill {
+  font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rule); color: var(--muted);
+  white-space: nowrap; display: inline-block;
+}
+.pill.sync { color: var(--accent); border-color: var(--accent); }
+.pill.stream { color: var(--warn); border-color: var(--warn); }
+
+.code {
+  position: relative; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 8px;
+}
+.code .bar {
+  display: flex; justify-content: space-between; align-items: center; padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11.5px; color: var(--muted);
+}
+.code pre {
+  margin: 0; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px;
+  line-height: 1.65; color: var(--code-ink); tab-size: 2;
+}
+.code pre .c { color: var(--muted); }
+.code pre .k { color: var(--accent); }
+button {
+  font: inherit; font-size: 12px; cursor: pointer; border-radius: 6px; border: 1px solid var(--rule);
+  background: var(--surface); color: var(--ink); padding: 4px 10px;
+}
+button:hover { border-color: var(--accent); color: var(--accent); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+button.primary:hover { color: var(--bg); filter: brightness(1.08); }
+
+.note {
+  border-left: 3px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0;
+  max-width: 76ch; display: grid; gap: 6px;
+}
+.note strong { color: var(--warn); }
+
+.flow { display: grid; gap: 0; max-width: 760px; }
+.flow .step { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 16px; padding: 10px 0; border-top: 1px dashed var(--rule); }
+.flow .step:first-child { border-top: 0; }
+.flow .who { font-family: var(--font-mono); font-size: 12px; color: var(--accent); padding-top: 3px; }
+@media (max-width: 520px) { .flow .step { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* 打字机演示 */
+.demo { border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.demo .top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.demo .top .title { font-size: 13px; color: var(--muted); }
+.demo .top .controls { display: flex; gap: 8px; }
+.demo .body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: 260px; }
+@media (max-width: 720px) { .demo .body { grid-template-columns: minmax(0, 1fr); } }
+.chat { padding: 16px; display: grid; gap: 12px; align-content: start; }
+.bubble-user {
+  justify-self: end; background: var(--accent-soft); padding: 8px 12px; border-radius: 12px 12px 2px 12px; max-width: 85%;
+}
+.bubble-ai { white-space: pre-wrap; max-width: 100%; }
+.bubble-ai .status { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
+.cursor {
+  display: inline-block; width: 0.55em; height: 1.1em; vertical-align: -0.18em; margin-left: 1px;
+  background: var(--accent); animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+.wire {
+  background: var(--code-bg); border-left: 1px solid var(--rule); padding: 12px 14px; font-family: var(--font-mono);
+  font-size: 11.5px; line-height: 1.6; overflow: auto; max-height: 320px; color: var(--muted);
+}
+@media (max-width: 720px) { .wire { border-left: 0; border-top: 1px solid var(--rule); } }
+.wire .ev { color: var(--accent); }
+.wire .ev.err { color: var(--bad); }
+.wire .line { white-space: pre; }
+.wire .line.fresh { color: var(--code-ink); }
+
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 16px; }
+</style>
+<style>body { margin: 0; } [hidden] { display: none !important; }</style>
+
+<style>
+.danger { border-left: 3px solid var(--bad); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: 76ch; }
+.danger strong { color: var(--bad); }
+.intro a, section a { color: var(--accent); }
+.muted { color: var(--muted); font-size: 13px; }
+.enum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.enum { border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); padding: 12px 14px; display: grid; gap: 8px; align-content: start; min-width: 0; overflow-x: auto; }
+.enum h3 { margin: 0; font-size: 14px; }
+.enum table { min-width: 0; }
+.method.del { background: var(--warn-soft); color: var(--bad); }
+.method.put { background: var(--warn-soft); color: var(--warn); }
+table.params { min-width: 560px; }
+.ret { font-size: 13px; color: var(--muted); }
+section { gap: 14px; }
+.facts { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+@media (min-width: 900px) { .facts { grid-template-columns: repeat(3, 1fr); } }
+#token table td:first-child { white-space: nowrap; color: var(--muted); }
+</style>
+<style>
+.badge { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 1px 8px; border-radius: 999px; white-space: nowrap; border: 1px solid currentColor; }
+.badge.ok { color: var(--accent); }
+.badge.wait { color: var(--warn); }
+.badge.bad { color: var(--bad); }
+table.states td:nth-child(3) { min-width: 260px; }
+table.api-table td:first-child { white-space: nowrap; }
+table.api-table td:first-child b { display: inline-block; min-width: 54px; color: var(--accent); font-weight: 500; }
+#quick th[scope="row"] { white-space: nowrap; font-size: 13px; color: var(--muted); background: var(--surface); width: 1%; }
+#quick .muted { font-family: var(--font-body); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <div class="label">目录</div>
+    <ol>
+      <li><a href="#quick">常用信息</a></li>
+      <li><a href="#conventions">通用约定</a></li>
+      <li><a href="#token">登录与 token</a></li>
+      <li><a href="#account">账号状态与处理</a></li>
+      <li><a href="#codes">错误码</a></li>
+      <li><a href="#enums">枚举</a></li>
+      <li><a href="#api">接口速查</a></li>
+      <li><a href="#config">配置与注意事项</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="intro">
+      <div class="eyebrow">错题本 · 前端对接总览 · 仅限本地</div>
+      <h1>错题本前端对接总览</h1>
+      <p class="lede">学生端与后台管理端对接所需的全部约定。AI 答疑的流式细节见 <a href="ai-chat-frontend-guide.html">AI 答疑前端对接说明</a>。</p>
+    </header>
+
+    <section id="quick">
+      <h2><span class="num">1</span>常用信息</h2>
+      <div class="danger"><strong>含账号密码，只在本地使用。</strong>不要提交到代码仓库，不要外发。</div>
+      <div class="table-wrap"><table>
+        <tbody>
+          <tr><th scope="row">Swagger 地址</th><td class="mono">http://math.bluetech.top/api/math/swagger-ui.html<br>本地：http://localhost:8080/api/math/swagger-ui.html</td></tr>
+          <tr><th scope="row">Swagger 账号 / 密码</th><td class="mono">UKwWuUJx / tB#?5X5e0Xx_<span class="muted">　打开时浏览器弹框输入；仅开发环境开放，生产环境关闭</span></td></tr>
+          <tr><th scope="row">后台管理员账号</th><td class="mono">dVcEwnYYzFwE</td></tr>
+          <tr><th scope="row">后台管理员明文密码</th><td class="mono">^-W:Po2D~*d~H=G,</td></tr>
+          <tr><th scope="row">登录提交的 password（MD5）</th><td class="mono">316F78CD3D069DCA209B51D77372B8E7<span class="muted">　前端对明文做 MD5 后提交</span></td></tr>
+          <tr><th scope="row">接口前缀 / 登录凭证</th><td class="mono">/api/math　·　请求头 token</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="conventions">
+      <h2><span class="num">2</span>通用约定</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>规则</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>响应结构</td><td><code>{ code, message, data }</code>；HTTP 状态码始终 200，<code>code === 0</code> 为成功</td></tr>
+          <tr><td>参数错误</td><td>code 40000 时 <code>message</code> 仍是字符串，内容为 <strong>JSON 数组串</strong>（如 <code>"[\"年龄不能为空\"]"</code>），一次列出全部问题，需先 <code>JSON.parse</code> 再逐条展示;</td></tr>
+          <tr><td>业务错误提示</td><td>固定文案，不含具体数据，可直接展示</td></tr>
+          <tr><td>空值</td><td>不返回 null：字符串 <code>""</code>、数字 <code>0</code>、布尔 <code>false</code>、数组 <code>[]</code>、对象 <code>{}</code></td></tr>
+          <tr><td>id</td><td>一律是字符串（19 位数字），不要转成 Number</td></tr>
+          <tr><td>日期</td><td><code>yyyy-MM-dd</code>；日期时间 <code>yyyy-MM-dd HH:mm:ss</code></td></tr>
+          <tr><td>枚举</td><td>返回 <code>{"label":"正常","value":"NORMAL"}</code>；判断用 value，展示用 label，传参只传 value</td></tr>
+          <tr><td>分页</td><td>参数 <code>current</code>（从 1 开始）、<code>size</code>（1–100）；返回 <code>{ records, total, current, size, pages }</code></td></tr>
+          <tr><td>时间区间参数</td><td>统一叫 <code>xxxStart</code> / <code>xxxEnd</code>，首尾都包含，可只传一端</td></tr>
+          <tr><td>列表</td><td><code>data</code> 不会直接是数组：分页接口返回 <code>{records, total, current, size, pages}</code>，不分页的列表返回 <code>{records}</code></td></tr>
+          <tr><td>修改与删除</td><td>PUT / PATCH 返回修改后的数据；删除接口重复调用也返回成功</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="token">
+      <h2><span class="num">3</span>登录与 token</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th>学生端</th><th>后台管理端</th></tr></thead>
+        <tbody>
+          <tr><td>登录</td><td class="mono">POST /auth/wechat/login　{ code }</td><td class="mono">POST /admin/auth/login　{ username, password(MD5) }</td></tr>
+          <tr><td>token</td><td colspan="2">在<strong>响应头</strong> <code>token</code> 中返回（32 位），之后每个请求都带请求头 <code>token</code>；两端的 token 分开存储</td></tr>
+          <tr><td>有效期</td><td>30 天内有访问自动续期，从首次登录起最长 180 天</td><td>固定 60 天，不续期</td></tr>
+          <tr><td>退出</td><td class="mono">POST /auth/logout</td><td class="mono">POST /admin/auth/logout</td></tr>
+          <tr><td>强制下线</td><td>被设为“已禁用”时所有设备立即下线</td><td>连续输错密码 5 次锁定，所有设备下线</td></tr>
+          <tr><td>token 失效</td><td colspan="2">返回 40101：清除本地 token，跳对应的登录页</td></tr>
+        </tbody>
+      </table></div>
+      <div class="code">
+        <div class="bar"><span>统一请求封装</span><button type="button" data-copy="code-request">复制</button></div>
+<pre id="code-request"><span class="k">async function</span> request(path, { method = <span class="k">'GET'</span>, body, admin = <span class="k">false</span> } = {}) {
+  <span class="k">const</span> tokenKey = admin ? <span class="k">'adminToken'</span> : <span class="k">'userToken'</span>;
+  <span class="k">const</span> resp = <span class="k">await</span> fetch(`${API_BASE}/api/math${path}`, {
+    method,
+    headers: { <span class="k">'Content-Type'</span>: <span class="k">'application/json'</span>, token: localStorage.getItem(tokenKey) ?? <span class="k">''</span> },
+    body: body ? JSON.stringify(body) : <span class="k">undefined</span>,
+  });
+  <span class="k">const</span> newToken = resp.headers.get(<span class="k">'token'</span>);   <span class="c">// 登录接口返回</span>
+  <span class="k">if</span> (newToken) localStorage.setItem(tokenKey, newToken);
+  <span class="k">const</span> result = <span class="k">await</span> resp.json();
+  <span class="k">if</span> (result.code !== 0) { handleErrorCode(result, admin); <span class="k">throw</span> result; }
+  <span class="k">return</span> result.data;
+}</pre>
+      </div>
+    </section>
+
+    <section id="account">
+      <h2><span class="num">4</span>账号状态与处理</h2>
+      <p>学生登录返回和 <code>GET /user/profile</code> 都带 <code>status</code>、<code>hasProfile</code>、<code>expired</code>，前端据此决定展示哪个页面。新学生首次扫码自动注册为“审批中、未填资料”。</p>
+      <div class="table-wrap"><table class="states">
+        <thead><tr><th>状态</th><th>判断条件</th><th>前端展示与操作</th><th>其他接口返回</th><th>如何解除</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge wait">待完善资料</span></td><td class="mono">PENDING<br>hasProfile=false</td><td>完善资料页：填年龄、年级、成绩，提交 <code>PUT /user/profile</code>，成功后进入“等待审批”</td><td class="mono">40105</td><td>学生提交资料</td></tr>
+          <tr><td><span class="badge wait">审批中</span></td><td class="mono">PENDING<br>hasProfile=true</td><td>等待审批页：提示“账号审批中，请耐心等待”；可查看、修改资料，可退出。<strong>每 30 秒及页面重新获得焦点时</strong>调 <code>GET /user/profile</code>，变为 NORMAL 后直接进首页</td><td class="mono">40105</td><td>管理员审核通过，<strong>无需重新登录</strong></td></tr>
+          <tr><td><span class="badge bad">已过期</span></td><td class="mono">NORMAL<br>expired=true</td><td>账号过期页：提示“账号已过期，请联系管理员续期”，展示到期日 <code>expireDate</code>；可查看、修改资料，可退出；提供“刷新状态”按钮重新调 <code>GET /user/profile</code></td><td class="mono">40107</td><td>管理员续期（修改有效期），<strong>无需重新登录</strong></td></tr>
+          <tr><td><span class="badge bad">已禁用</span></td><td class="mono">DISABLED</td><td>禁用页：提示“账号已被禁用”；只保留退出</td><td class="mono">40108</td><td>管理员解禁；禁用时 token 已作废，学生需重新扫码登录</td></tr>
+          <tr><td><span class="badge ok">正常</span></td><td class="mono">NORMAL<br>expired=false</td><td>进入首页，全部功能可用</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table></div>
+      <ul class="plain">
+        <li>受限状态（审批中、已过期、已禁用）下<strong>只能访问 <code>GET /user/profile</code> 和 <code>PUT /user/profile</code></strong>，其余接口都会被拒绝。</li>
+        <li>有效期包含到期当天，第二天起才算过期。是否过期以 <code>expired</code> 为准，不要用本地时钟判断。</li>
+      </ul>
+      <div class="code">
+        <div class="bar"><span>按账号状态路由 + 全局错误码处理</span><button type="button" data-copy="code-route">复制</button></div>
+<pre id="code-route"><span class="c">// 登录成功、进入应用、刷新状态时调用</span>
+<span class="k">function</span> routeByAccount({ status, hasProfile, expired }) {
+  <span class="k">switch</span> (status.value) {
+    <span class="k">case</span> <span class="k">'PENDING'</span>:  <span class="k">return</span> hasProfile ? <span class="k">'/pending'</span> : <span class="k">'/profile/setup'</span>;
+    <span class="k">case</span> <span class="k">'DISABLED'</span>: <span class="k">return</span> <span class="k">'/disabled'</span>;
+    <span class="k">case</span> <span class="k">'NORMAL'</span>:   <span class="k">return</span> expired ? <span class="k">'/expired'</span> : <span class="k">'/home'</span>;
+  }
+}
+
+<span class="c">// 任意接口返回这些 code 时统一处理</span>
+<span class="k">async function</span> handleErrorCode({ code }, admin) {
+  <span class="k">if</span> (code === 40101 || code === 40103 || (admin &amp;&amp; code === 40108)) { <span class="c">// 未登录 / 登录状态失效 / 管理员被禁用或锁定</span>
+    localStorage.removeItem(admin ? <span class="k">'adminToken'</span> : <span class="k">'userToken'</span>);
+    <span class="k">return</span> go(admin ? <span class="k">'/admin/login'</span> : <span class="k">'/login'</span>);
+  }
+  <span class="k">if</span> (!admin &amp;&amp; [40105, 40107, 40108].includes(code)) {   <span class="c">// 审批中 / 已过期 / 已禁用</span>
+    <span class="k">const</span> profile = <span class="k">await</span> request(<span class="k">'/user/profile'</span>);
+    <span class="k">return</span> go(routeByAccount(profile));
+  }
+}</pre>
+      </div>
+    </section>
+
+    <section id="codes">
+      <h2><span class="num">5</span>错误码</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>code</th><th>message</th><th>前端处理</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">40000</td><td>JSON 数组字符串，如 "[\"提问内容不能为空\"]"</td><td><code>JSON.parse</code> 后逐条或拼接展示</td></tr>
+          <tr><td class="mono">40001</td><td>资源不存在!</td><td>提示并刷新列表</td></tr>
+          <tr><td class="mono">40003</td><td>输入内容过长,请精简后重试</td><td>提示精简或取消引用错题（AI）</td></tr>
+          <tr><td class="mono">40101</td><td>未登录</td><td>清 token，跳登录页（后台接口不带 token 或 token 失效时同样返回）</td></tr>
+          <tr><td class="mono">40103</td><td>登录状态校验失败,请重新扫码登录</td><td>同 40101</td></tr>
+          <tr><td class="mono">40105</td><td>账号正在审批中,请耐心等待</td><td>按第 4 节跳转</td></tr>
+          <tr><td class="mono">40107</td><td>账号已过期,请联系管理员续期</td><td>按第 4 节跳转</td></tr>
+          <tr><td class="mono">40108</td><td>账号已被禁用</td><td>学生端按第 4 节跳转；后台：管理员被禁用或锁定（调用任何后台接口时都可能返回），清 token 回到后台登录页</td></tr>
+          <tr><td class="mono">40109</td><td>账号或密码错误</td><td>后台登录页提示</td></tr>
+          <tr><td class="mono">40110</td><td>密码错误次数过多,账号已锁定,请联系管理员解锁</td><td>后台登录页提示，不再重试</td></tr>
+          <tr><td class="mono">40303</td><td>上一条回复还在生成中,请稍候</td><td>AI：等 1 秒重试一次</td></tr>
+          <tr><td class="mono">40304</td><td>AI 答疑用量已达上限</td><td>AI：禁用输入框并提示</td></tr>
+          <tr><td class="mono">50001</td><td>微信登录服务暂时不可用,请稍后重试</td><td>允许重新扫码</td></tr>
+          <tr><td class="mono">50002 / 50003</td><td>AI 服务暂时不可用 / AI 服务繁忙</td><td>AI：提示，提供重新发送</td></tr>
+          <tr><td class="mono">59999</td><td>系统繁忙,请稍后重试</td><td>提示</td></tr>
+          <tr><td class="mono muted">40002 40102<br>40301 40302 50000</td><td class="muted">预留，当前不会出现</td><td class="muted">直接展示 message</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="enums">
+      <h2><span class="num">6</span>枚举</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>枚举</th><th>value → label</th><th>出现位置</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">UserStatus</td><td class="mono">PENDING 审批中 · NORMAL 正常 · DISABLED 已禁用</td><td>学生资料、登录返回、后台列表；后台修改状态只能传 NORMAL / DISABLED</td></tr>
+          <tr><td class="mono">AiMessageRole</td><td class="mono">USER 学生 · ASSISTANT AI</td><td>AI 消息列表 <code>role</code></td></tr>
+          <tr><td class="mono">AiMessageStatus</td><td class="mono">COMPLETED 已完成 · INTERRUPTED 已停止 · FAILED 生成失败</td><td>AI 消息列表 <code>status</code>、SSE done 事件</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">管理员状态（正常 / 已禁用 / 已锁定）只在后端使用，前端通过 40108、40110 感知。</p>
+    </section>
+
+    <section id="api">
+      <h2><span class="num">7</span>接口速查</h2>
+      <p class="muted">参数格式：<code>名 类型 [必填] 规则</code>；引号内是校验失败时返回的提示。标 <span class="badge wait">受限可用</span> 的接口在审批中 / 过期 / 禁用状态下仍可调用。</p>
+      <h3>学生端</h3>
+      <div class="table-wrap"><table class="api-table">
+        <thead><tr><th>接口</th><th>参数</th><th>说明 / 返回</th></tr></thead>
+        <tbody>
+          <tr><td class="mono"><b>POST</b> /auth/wechat/login</td><td><code>code</code> string 必填 “code不能为空”</td><td>无需登录。返回 <code>{status, nickname, avatarUrl, hasProfile, expireDate, expired}</code>，token 在响应头</td></tr>
+          <tr><td class="mono"><b>POST</b> /auth/logout</td><td>—</td><td>无需登录，总是成功</td></tr>
+          <tr><td class="mono"><b>GET</b> /user/profile <span class="badge wait">受限可用</span></td><td>—</td><td><code>{nickname, avatarUrl, age, grade, score, hasProfile, status, expireDate, expired}</code></td></tr>
+          <tr><td class="mono"><b>PUT</b> /user/profile <span class="badge wait">受限可用</span></td><td><code>age</code> int 必填 ≥1 “年龄不能为空”“年龄不合法”<br><code>grade</code> string 必填 “年级不能为空”<br><code>score</code> int 必填 ≥0 “成绩不能为空”“成绩不能为负数”</td><td>三项均必填，整体替换资料；不改变账号状态；首次提交后 hasProfile=true。返回同上</td></tr>
+          <tr><td class="mono"><b>GET</b> /question</td><td><code>current</code> 默认 1；<code>size</code> 默认 20，1–100</td><td>错题分页，每项 <code>{id, uniqueCode, content, createdAt, updatedAt}</code></td></tr>
+          <tr><td class="mono"><b>POST</b> /question</td><td><code>uniqueCode</code> string 必填 ≤255 “题目唯一标识不能为空/过长”<br><code>content</code> string 必填 “题目内容不能为空”</td><td>记录错题；同 uniqueCode 整体覆盖 content。content 格式由前端定义</td></tr>
+          <tr><td class="mono"><b>DELETE</b> /question/{id}</td><td>—</td><td>删除一道</td></tr>
+          <tr><td class="mono"><b>DELETE</b> /question</td><td>—</td><td>清空全部错题</td></tr>
+          <tr><td class="mono">/conversations/…</td><td colspan="2">AI 会话与流式提问，见 <a href="ai-chat-frontend-guide.html">AI 答疑前端对接说明</a>（提问最多 5000 字，引用错题传 uniqueCode）</td></tr>
+        </tbody>
+      </table></div>
+      <h3>后台管理端</h3>
+      <p class="muted">除登录、退出外，后台接口都要在请求头带管理员 <code>token</code>。</p>
+      <div class="table-wrap"><table class="api-table">
+        <thead><tr><th>接口</th><th>参数</th><th>说明 / 返回</th></tr></thead>
+        <tbody>
+          <tr><td class="mono"><b>POST</b> /admin/auth/login</td><td><code>username</code> 必填 “账号不能为空”<br><code>password</code> 必填，明文的 MD5（32 位十六进制）</td><td>无需登录。返回 <code>{displayName}</code>，token 在响应头</td></tr>
+          <tr><td class="mono"><b>POST</b> /admin/auth/logout</td><td>—</td><td>无需登录，总是成功</td></tr>
+          <tr><td class="mono"><b>GET</b> /admin/user</td><td><code>current</code> 默认 1；<code>size</code> 默认 10，1–100<br><code>nickname</code> string 昵称模糊搜索，最多 64 字，“昵称搜索关键字不能超过 64 字”<br><code>status</code> UserStatus<br><code>expireDateStart</code> / <code>expireDateEnd</code> date，“过期日期开始不能晚于结束”</td><td>学生列表。每项 <code>{id, nickname, avatarUrl, age, grade, score, hasProfile, status, expireDate, expired, aiUsageLimit{custom, windowHours, maxTokens, maxChats}, aiTodayUsage{tokens, chats}, createdAt, updatedAt}</code>；上限为 0 表示不限</td></tr>
+          <tr><td class="mono"><b>PATCH</b> /admin/user/{id}/status</td><td><code>status</code> 必填，NORMAL / DISABLED，“状态只能设置为正常或禁用”<br><code>expireDate</code> date，NORMAL 时必填，不早于今天，“状态为正常时有效期不能为空”“有效期不能早于今天”</td><td>审核通过、续期、禁用、解禁。禁用时不传 expireDate 则保留原值。返回修改后的学生（同列表项）</td></tr>
+          <tr><td class="mono"><b>PUT</b> /admin/user/{id}/ai/limit</td><td><code>windowHours</code> int 必填 1–8760<br><code>maxTokens</code> int ≥1，不传不限<br><code>maxChats</code> int ≥1，不传不限</td><td>单独设置 AI 用量（三项整体覆盖）。返回 <code>{custom, windowHours, maxTokens, maxChats}</code></td></tr>
+          <tr><td class="mono"><b>DELETE</b> /admin/user/{id}/ai/limit</td><td>—</td><td>恢复默认用量</td></tr>
+          <tr><td class="mono"><b>GET</b> /admin/user/{id}/ai/daily</td><td><code>dateStart</code> / <code>dateEnd</code> date，默认最近 30 天，最长 366 天</td><td>每日用量 <code>{records: [{date, tokens, chats}]}</code>，按日期倒序（最新在前），无用量的日期为 0；学生不存在时返回空 <code>records</code></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="config">
+      <h2><span class="num">8</span>配置与注意事项</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>配置</th><th>当前值</th></tr></thead>
+        <tbody>
+          <tr><td>学生 token</td><td>30 天滑动续期，最长 180 天</td></tr>
+          <tr><td>管理员 token</td><td>固定 60 天</td></tr>
+          <tr><td>分页 size</td><td>1–100</td></tr>
+          <tr><td>跨域</td><td>允许的前端域名由后端 <code>CORS_ALLOWED_ORIGINS</code> 配置（默认 http://math.bluetech.top），新域名需通知后端；方法 GET/POST/PUT/PATCH/DELETE</td></tr>
+          <tr><td>AI 模型</td><td>deepseek-chat，不支持深度思考</td></tr>
+          <tr><td>AI 单次提问</td><td>最多 5000 字</td></tr>
+          <tr><td>AI 上下文</td><td>每次带入最近的对话，最多 32K token / 2MB，更早的不再带入</td></tr>
+          <tr><td>AI 单次回复</td><td>最长 8192 token、10 分钟</td></tr>
+          <tr><td>AI 默认用量</td><td>最近 24 小时内最多 100 次或 30 万 token，先到先限（管理员可按学生单独设置）</td></tr>
+          <tr><td>密钥类配置</td><td class="mono">DEEPSEEK_API_KEY · WECHAT_APP_ID / WECHAT_APP_SECRET · MYSQL_* · REDIS_* · API_DOC_USERNAME / API_DOC_PASSWORD（只列环境变量名）</td></tr>
+        </tbody>
+      </table></div>
+      <h3>注意事项</h3>
+      <ul class="plain">
+        <li><strong>登录目前是联调写法</strong>：任何人扫码都登录到同一个测试账号，上线前后端会切换为真实微信登录，前端流程不变。</li>
+        <li><strong>后台接口已开启鉴权</strong>：不带 token 或 token 失效返回 40101，管理员被禁用或锁定返回 40108。</li>
+        <li><strong>管理员密码</strong>：登录页输入明文，前端 MD5 后提交（如 spark-md5 的 <code>SparkMD5.hash(plain)</code>），明文不出浏览器。</li>
+        <li><strong>防 XSS</strong>：错题 content 里的 HTML、AI 回复的 Markdown 渲染时都要做过滤，Markdown 关闭原始 HTML。</li>
+        <li><strong>id 按字符串处理</strong>，包括拼接到路径里。</li>
+        <li><strong>部署</strong>：AI 流式接口需要 Nginx <code>proxy_buffering off</code>、<code>proxy_read_timeout</code> ≥ 660 秒。</li>
+      </ul>
+    </section>
+
+    <footer>内容以后端代码为准（StatusCode、constant 枚举、protocol.req 请求类、Controller、application.properties），接口变动时同步更新本页。</footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  // 复制按钮:剪贴板不可用时退回到选中文本,方便手动复制
+  document.querySelectorAll('button[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy'));
+      var text = el.innerText;
+      var done = function (label) { btn.textContent = label; setTimeout(function () { btn.textContent = '复制'; }, 1500); };
+      var selectFallback = function () {
+        var range = document.createRange(); range.selectNodeContents(el);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        done('已选中');
+      };
+      try {
+        navigator.clipboard.writeText(text).then(function () { done('已复制'); }, selectFallback);
+      } catch (e) { selectFallback(); }
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
