@@ -183,12 +183,12 @@ def parse_compound(path):
         "en": plain(m.group(2)),
     }
     for key, field in (("中文名", "name"), ("英文名", "en"), ("俗称", "common"),
-                       ("化学式", "formula_html"), ("分子量", "mw"), ("类别", "category")):
+                       ("化学式", "formula_html"), ("(?:分子量|相对式量)", "mw"), ("类别", "category")):
         mm = re.search(rf"<dt>{key}</dt><dd[^>]*>(.*?)</dd>", src, re.S)
         item[field] = mm.group(1).strip() if mm else ""
 
     item["common_list"] = [x.strip() for x in re.split(r"[、,，/]", plain(item["common"]))
-                           if x.strip() and x.strip() != "-"]
+                           if x.strip() and x.strip() not in ("-", "—") and "有效成分" not in x and "水合物" not in x]
     item["formula"] = plain(item["formula_html"])
     item["mw_text"] = plain(item["mw"])
     item["category"] = plain(item["category"])
@@ -214,6 +214,7 @@ def parse_compound(path):
         note = re.search(r'<span class="eq-note">(.*?)</span>', blk, re.S)
         ph = re.search(r'<p class="eq-ph">(.*?)</p>', blk, re.S)
         item["reactions"].append({
+            "arrow": "⇌" if 'eq-ar">⇌' in blk else "→",
             "left": sides[0].strip(),
             "right": sides[1].strip(),
             "cond": cond.group(1).strip() if cond else "",
@@ -250,7 +251,7 @@ def parse_element(path):
     for key, value in re.findall(r'<div class="phys-item"><dt>(.*?)</dt><dd>(.*?)</dd></div>', src, re.S):
         item["phys"][plain(key)] = value.strip()
 
-    iso = re.search(r"天然核素 <b>(\d+)</b> 种.*?已知同位素 <b>(\d+)</b> 种", src, re.S)
+    iso = re.search(r"表中列出天然丰度的核素 <b>(\d+)</b> 种.*?已知同位素 <b>(\d+)</b> 种", src, re.S)
     item["iso_natural"] = int(iso.group(1)) if iso else None
     item["iso_known"] = int(iso.group(2)) if iso else None
     item["isotopes"] = []
@@ -951,9 +952,9 @@ CURATED.update({
         ("纯碱（苏打）的主要成分是",
          ["碳酸钠", "碳酸氢钠", "醋酸", "乙醇"], [0],
          "纯碱是碳酸钠，化学式 Na<sub>2</sub>CO<sub>3</sub>。", "厨房物质"),
-        ("食醋的主要成分是",
+        ("食醋的主要酸性成分是",
          ["醋酸（乙酸）", "乙醇", "蔗糖", "碳酸"], [0],
-         "食醋的主要成分是醋酸，化学式 CH<sub>3</sub>COOH。", "厨房物质"),
+         "食醋的主要酸性成分是醋酸，化学式 CH<sub>3</sub>COOH。", "厨房物质"),
         ("白糖的主要成分是",
          ["蔗糖", "葡萄糖", "麦芽糖", "淀粉"], [0],
          "蔗糖化学式 C<sub>12</sub>H<sub>22</sub>O<sub>11</sub>。", "厨房物质"),
@@ -1005,7 +1006,7 @@ CURATED.update({
         ("实验室药品取用的「三不原则」是",
          ["不能用手接触药品，不要把鼻孔凑到容器口直接闻气味，不准尝任何药品的味道",
           "可以用手取用固体药品", "可以品尝无毒药品的味道", "可以把鼻孔凑到瓶口闻气味"], [0],
-         "闻气味时用手轻轻扇动，让少量气体飘入鼻孔。", "药品取用"),
+         "未知或有毒气体禁止嗅闻，不可将鼻孔凑到容器口。", "药品取用"),
         ("未指明用量时，液体药品一般取",
          ["1～2 mL", "5～10 mL", "20 mL", "半试管"], [0],
          "固体只需盖满试管底部。", "药品取用"),
@@ -1042,7 +1043,7 @@ CURATED.update({
         ("加热试管中的固体时，试管口应",
          ["略向下倾斜", "略向上倾斜", "垂直向上", "水平放置"], [0],
          "防止冷凝水回流使试管炸裂。", "加热"),
-        ("下列仪器中，加热时必须垫石棉网的是",
+        ("下列仪器中，用酒精灯加热时通常需要垫陶土网的是",
          ["烧杯", "蒸发皿", "坩埚", "试管"], [0],
          "蒸发皿、坩埚可直接加热。", "加热"),
         ("过滤操作中的「一贴二低三靠」，「一贴」指的是",
@@ -1069,16 +1070,16 @@ CURATED.update({
           "把试纸直接伸入溶液", "先用水润湿试纸再蘸取溶液", "把溶液倒在试纸上"], [0],
          "测溶液 pH 时试纸不能润湿；测气体时才先润湿。", "试纸使用"),
         ("浓酸沾到皮肤上，正确的处理方法是",
-         ["立即用大量水冲洗，再涂 3%～5% 的 NaHCO<sub>3</sub> 溶液",
+         ["立即用大量流动清水持续冲洗，边冲洗边脱去受污染衣物，同时呼救并紧急就医，不自行中和",
           "立即涂浓碱中和", "用毛巾擦干", "用酒精清洗"], [0],
-         "浓碱沾到皮肤则冲洗后涂少量硼酸溶液。", "安全处理"),
-        ("浓碱沾到皮肤上，冲洗后应涂",
-         ["少量硼酸溶液", "稀盐酸", "食醋", "NaHCO<sub>3</sub> 溶液"], [0],
-         "酸或碱溅入眼睛应立即用大量水冲洗，不可揉眼。", "安全处理"),
+         "酸碱中和可能放热，加重损伤。应立即持续冲洗并紧急就医。", "安全处理"),
+        ("浓碱沾到皮肤上，正确的处理方法是",
+         ["立即用大量流动清水持续冲洗，边冲洗边脱去受污染衣物，同时呼救并紧急就医，不自行中和", "等待疼痛消失", "仅用纸擦拭", "直接包扎"], [0],
+         "酸碱中和可能放热，加重损伤。应立即持续冲洗并紧急就医。", "安全处理"),
         ("少量汞洒落时，应",
-         ["撒上硫粉使其转化为硫化汞，再收集处理", "用水冲入下水道",
+         ["远离泄漏区，提醒他人避开并报告教师，由专业人员清理", "用水冲入下水道",
           "用嘴吹散", "直接用手收集"], [0],
-         "硫粉与汞反应生成硫化汞，降低毒性后再收集。", "安全处理"),
+         "汞蒸气有毒，不可触碰、扫除、吸尘或冲入下水道。", "安全处理"),
     ],
     "topics/origin-of-gold.html": [
         ("金的原子序数是",
@@ -1090,7 +1091,7 @@ CURATED.update({
         ("金在自然界中能以单质形式存在，主要因为",
          ["化学性质极不活泼", "熔点很低", "密度很小", "含量很高"], [0],
          "金不与氧气、水以及常见酸、碱反应。", "金的性质"),
-        ("恒星无法合成金，原因是",
+        ("普通恒星内部难以通过持续放能的核聚变合成金，主要原因是",
          ["聚变到铁附近不再放能", "恒星温度太低", "恒星中没有中子", "金太轻"], [0],
          "金比铁重得多，需要大量中子被快速俘获。", "金的来源"),
         ("金等重元素主要通过什么过程合成",
@@ -1242,7 +1243,7 @@ CATEGORY_OPTIONS = ("氧化物", "碱", "盐", "酸", "有机物", "单质")
 COMMON_SKIP_TOKENS = ("（", "(", "主要成分", "水溶液", "水合物")
 COMMON_SKIP = {"石膏", "熟石膏", "生石膏", "海波", "皓矾", "氨水", "氨气",
                "硫化氢水溶液", "煤气主要成分", "沼气", "天然气主要成分",
-               "漂白粉主要成分", "胆矾", "绿矾", "芒硝"}
+               "漂白粉的有效成分", "胆矾", "绿矾", "芒硝"}
 
 
 def usable_common(c):
@@ -1306,7 +1307,7 @@ def _side_species(side):
     out = []
     for part in parts:
         part = part.strip().replace("↑", "").replace("↓", "")
-        part = re.sub(r"^\d+(?=[A-Z(（])", "", part)
+        part = re.sub(r"^(?:\d+n?|n)(?=[A-Z(（\[])", "", part)
         if part:
             out.append(part)
     return out
@@ -1380,10 +1381,10 @@ def build_compound_pool(data):
         ds = _mw_distractors(c, cs, rng)
         if not ds:
             return None
-        return single("compound", "相对分子质量",
-                      f"「<b>{c['name']}</b>」的相对分子质量约为", c["mw_text"], ds, rng,
+        return single("compound", "相对式量",
+                      f"「<b>{c['name']}</b>」的相对式量约为", c["mw_text"], ds, rng,
                       "按各元素相对原子质量求和，注意括号与结晶水。",
-                      f"{c['formula_html']} 的相对分子质量为 {c['mw_text']}。",
+                      f"{c['formula_html']} 的相对式量为 {c['mw_text']}。",
                       c["src"], f"cmp:mw:{c['name']}")
 
     def category(c, rng):
@@ -1446,7 +1447,7 @@ def build_compound_pool(data):
     all_phs = [r["ph"] for c, r in all_reactions if len(r["ph"]) >= 8]
 
     def eq_html(r):
-        return f"{r['left']} <span class=\"arw\">→</span> {r['right']}"
+        return f"{r['left']} <span class=\"arw\">{r['arrow']}</span> {r['right']}"
 
     for c, r in all_reactions:
         def product_q(rng, c=c, r=r):
@@ -1459,9 +1460,9 @@ def build_compound_pool(data):
             ds = [x for x in all_products if plain(x) not in mine]
             rng.shuffle(ds)
             return single("compound", "反应产物",
-                          f"反应 {eq_html(r)} 的生成物中，包含下列哪种物质？", correct, ds, rng,
+                          f"{r['left']}（{r['cond'] or '适当条件'}）发生反应，生成物中包含下列哪种物质？", correct, ds, rng,
                           "先看反应物组成，再根据反应规律判断生成物。",
-                          f"该反应为 {plain(r['left'])} → {plain(r['right'])}。{r['note']}",
+                          f"该反应为 {plain(r['left'])} {r['arrow']} {plain(r['right'])}。{r['note']}",
                           c["src"], f"cmp:product:{c['name']}:{plain(r['left'])}")
 
         def type_q(rng, c=c, r=r):
@@ -1496,7 +1497,7 @@ def build_compound_pool(data):
             return single("compound", "反应物",
                           f"要生成 {r['right']}，应选用下列哪组反应物？", r["left"], ds, rng,
                           "从生成物的元素组成反推反应物，注意常见反应规律。",
-                          f"该反应为 {plain(r['left'])} → {plain(r['right'])}。{r['note']}",
+                          f"该反应为 {plain(r['left'])} {r['arrow']} {plain(r['right'])}。{r['note']}",
                           c["src"], f"cmp:left:{c['name']}:{plain(r['right'])}")
 
         pool.extend([
@@ -1704,9 +1705,9 @@ def build_element_pool(data):
         ds = [str(x) for x in range(max(1, value - 4), value + 5) if x != value]
         rng.shuffle(ds)
         return single("element", "同位素",
-                      f"元素「<b>{e['name']}</b>」的天然核素共有几种", str(value), ds, rng,
-                      "天然核素指自然界中存在的同位素。",
-                      f"{e['name']}的天然核素共有 {value} 种，已知同位素 {e.get('iso_known')} 种。",
+                      f"元素「<b>{e['name']}</b>」在表中列出天然丰度的核素共有几种", str(value), ds, rng,
+                      "统计相对丰度栏列出数值的核素，横线不计入。",
+                      f"{e['name']}在表中列出天然丰度的核素共有 {value} 种，已知同位素 {e.get('iso_known')} 种。",
                       e["src"], f"ele:isonat:{e['name']}")
 
     def isotope_known(e, rng):
@@ -1716,10 +1717,10 @@ def build_element_pool(data):
         ds = [str(x) for x in range(max(1, value - 6), value + 7) if x != value]
         rng.shuffle(ds)
         return single("element", "同位素",
-                      f"元素「<b>{e['name']}</b>」已知的同位素（含人工制备）共有几种",
+                      f"元素「<b>{e['name']}</b>」在课件中列出的已知同位素总数是多少",
                       str(value), ds, rng,
                       "已知同位素包括人工合成的核素。",
-                      f"{e['name']}已知同位素共 {value} 种。",
+                      f"{e['name']}在课件中列出的已知同位素共 {value} 种。",
                       e["src"], f"ele:isoknown:{e['name']}")
 
     def abundance(e, rng):
@@ -1892,6 +1893,8 @@ def build_doc_pool(data, area):
 
         for ti, table in enumerate(doc["tables"]):
             heads = table["heads"]
+            if "处理方法" in heads:
+                continue  # 多种事故的急救步骤相同，使用精编题
             rows = table["rows"]
             for ri, row in enumerate(rows):
                 if not row:
@@ -1962,7 +1965,7 @@ KPT_MAP = {
         "俗称": ("化合物", "俗名"),
         "俗名与化学式": ("化合物", "俗名与化学式"),
         "化学式与名称": ("化合物", "化学式与名称"),
-        "相对分子质量": ("化合物", "相对分子质量"),
+        "相对式量": ("化合物", "相对式量"),
         "物质分类": ("化合物", "物质分类"),
         "组成元素": ("化合物", "组成元素"),
         "性质与用途": ("物质性质", "性质与用途"),
@@ -1990,7 +1993,7 @@ PITFALL = {
     ("compound", "俗称"): "俗称必须落到具体物质，如纯碱是碳酸钠、烧碱是氢氧化钠。",
     ("compound", "俗名与化学式"): "先把俗称还原为物质，再写化学式，避免直接按字面猜。",
     ("compound", "化学式与名称"): "先由元素组成判断类别，再确定物质名称。",
-    ("compound", "相对分子质量"): "按相对原子质量求和，括号内要乘以括号外系数，结晶水也要计入。",
+    ("compound", "相对式量"): "按相对原子质量求和，括号内要乘以括号外系数，结晶水也要计入。",
     ("compound", "物质分类"): "氧化物只含两种元素且其中一种是氧；酸、碱、盐按电离产物划分。",
     ("compound", "组成元素"): "化学式中出现的元素符号都要选上，不要按质量比判断。",
     ("compound", "性质与用途"): "只有明确指向该物质的性质才成立，注意相似物质的干扰表述。",
@@ -2041,7 +2044,8 @@ def _element_of(q, idx):
 def element_evidence(e, q, base):
     bits = [f"{e['name']}（{e['sym']}）原子序数 {e['z']}"]
     if e.get("mass"):
-        bits.append(f"相对原子质量 {plain(e['mass'])}")
+        label = "代表性同位素质量数" if "[" in e["mass"] else "相对原子质量"
+        bits.append(f"{label} {plain(e['mass'])}")
     if e.get("period"):
         bits.append(plain(e["period"]))
     if e.get("group"):
@@ -2064,7 +2068,7 @@ def element_evidence(e, q, base):
 def compound_evidence(c, q, base):
     bits = []
     if c.get("mw_text"):
-        bits.append(f"相对分子质量 {plain(c['mw_text'])}")
+        bits.append(f"相对式量 {plain(c['mw_text'])}")
     if c.get("elements"):
         bits.append("由" + "、".join(plain(x) for x in c["elements"]) + "组成")
     commons = [plain(x) for x in c.get("common_list", [])[:3]]
@@ -2079,6 +2083,10 @@ def compound_evidence(c, q, base):
         side = "right" if q["tag"] == "反应物" else "left"
         for r in c.get("reactions", []):
             if plain(r[side]) != target:
+                continue
+            if q["tag"] == "反应产物" and plain(r["right"]) not in plain(base):
+                continue
+            if q["tag"] in ("反应类型", "反应现象") and plain(r["right"]) not in plain(q["stem"]):
                 continue
             extra = []
             if r.get("cond"):
