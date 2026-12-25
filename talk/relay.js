@@ -7,8 +7,11 @@
     try {
       const response=await fetch('/api/talk',{method:'POST',headers:{'Content-Type':'application/json'},
         signal:abort.signal,body:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error'});
-      if (!response.ok) throw Object.assign(Error('Relay '+response.status),{status:response.status});
-      return await response.json();
+      const result=await response.json().catch(()=>null);
+      if (!response.ok || !result) throw Object.assign(Error('Relay '+response.status),{
+        status:response.status, missing:result && result.error==='room_missing'
+      });
+      return result;
     } finally { clearTimeout(timer); }
   }
   window.openTalkRelay=async function (code,secret,accept,onEnd) {

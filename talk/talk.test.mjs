@@ -50,7 +50,7 @@ function page(ua='Safari',rtc,saved=new Map(),url='https://example.org/talk/grou
     }};
   ctx.window=ctx;
   vm.createContext(ctx);
-  for(const name of ['lib/qr.js','voice.js','screen.js','relay.js'])vm.runInContext(file(name).replace('  window.bindVoice','  window.wav=wav; window.bindVoice'),ctx);
+  for(const name of ['lib/qr.js','voice.js','share.js','relay.js'])vm.runInContext(file(name).replace('  window.bindVoice','  window.wav=wav; window.bindVoice'),ctx);
   vm.runInContext(script,ctx);
   return {...ctx.chat,get,calls,frames,wav:ctx.wav,ctx};
 }
@@ -109,8 +109,6 @@ test('中继两端真实协议、聊天记录、成员点击邀请、媒体发�
   m.sendOut({id:m.uid(),kind:'audio',url:'data:audio/wav;base64,'+'A'.repeat(853392),...m.state.me,ts:Date.now()});
   await waitFor(()=>h.state.history.some(x=>x.kind==='audio'));
   assert.ok(h.state.history.some(x=>x.kind==='image'));
-  m.sendOut({id:m.uid(),kind:'video',url:'data:video/mp4;base64,'+'A'.repeat(6990508),...m.state.me,ts:Date.now()});
-  await waitFor(()=>h.state.history.some(x=>x.kind==='video'));
   assert.equal(h.sanitizeMsg({id:m.uid(),kind:'audio',url:'https://example.org/a.wav'},m.state.me),null);
   assert.equal((await request({op:'host',code,secret:'a'.repeat(48)})).status,403);
   assert.equal((await request({op:'send',code,id:'invalid',token:'invalid'})).status,403);
@@ -219,34 +217,119 @@ test('邀请二维码跟随当前群号，与复制链接一致',()=>{
   assert.notDeepEqual(matrices[0],matrices[1]);
 });
 
-test('录屏停止后必须确认，取消不发送，释放屏幕共享',async()=>{
-  const p=page();
-  let stops=0;
-  const sent=[];
-  p.ctx.navigator.mediaDevices={getDisplayMedia:async()=>({
-    getTracks:()=>[{stop(){stops++;}}],getVideoTracks:()=>[{}]
-  })};
-  p.ctx.MediaRecorder=class {
-    static isTypeSupported(){return true;}
-    mimeType='video/mp4';
-    start(){this.state='recording';}
-    stop(){this.state='inactive';queueMicrotask(()=>{
-      this.ondataavailable({data:new Blob(['test'])});this.onstop();
-    });}
+test('群主和成员轮流共享屏幕，按需观看，结束后释放连接',async t=>{
+  const links=[];
+  class RTC {
+    constructor(){links.push(this);}
+    iceGatheringState='complete';
+    addTrack(track){this.track=track;}
+    async createOffer(){return {type:'offer',sdp:'offer'};}
+    async createAnswer(){return {type:'answer',sdp:'answer'};}
+    async setLocalDescription(d){this.localDescription=d;}
+    async setRemoteDescription(d){
+      this.remote=d;
+      if(d.type==='offer') this.ontrack({streams:[{video:true}]});
+    }
+    close(){this.closed=true;}
+  }
+  const h=page('Safari',RTC),m=page('Chrome',RTC);
+  t.after(()=>{m.destroyPeer();h.destroyPeer();});
+  enter(h,true);
+  await waitFor(()=>h.state.connected);
+  enter(m,false);
+  await waitFor(()=>m.state.connected);
+  for(const [owner,viewer] of [[h,m],[m,h]]){
+    const track={stop(){this.stopped=true;}};
+    owner.ctx.navigator.mediaDevices={getDisplayMedia:async opts=>{
+      assert.equal(opts.audio,false);
+      return {getVideoTracks:()=>[track],getTracks:()=>[track]};
+    }};
+    viewer.get('#liveVideo').play=async()=>{};
+    await owner.get('#shareScreen').click();
+    await waitFor(()=>viewer.get('#liveAction').textContent==='观看屏幕');
+    assert.ok(links.every(pc=>pc.closed));
+    await viewer.get('#liveAction').click();
+    await waitFor(()=>links.some(pc=>!pc.closed && pc.remote?.type==='answer'));
+    assert.ok(viewer.get('#liveVideo').srcObject.video);
+    if(owner===h) await viewer.get('#liveAction').click();
+    track.onended();
+    await waitFor(()=>viewer.get('#liveBar').hidden);
+    assert.ok(track.stopped);
+    assert.ok(links.every(pc=>pc.closed));
+    assert.equal(viewer.get('#liveVideo').srcObject,null);
+  }
+});
+
+test('群会话按群号隔离，刷新后延续问答，已处理消息不重复发送',async()=>{
+  const saved=new Map();
+  async function ask(room,text) {
+    const p=page('Safari',undefined,saved);
+    p.state.me={name:'群主',avatar:'🐼'};
+    p.state.role='host';
+    p.enterChat(room);
+    await waitFor(()=>p.state.connected);
+    try {
+      p.state.bot.key='sk-exampleOnly1234';
+      p.get('#msgInput').value=text;
+      p.sendText();
+      await p.inviteAI();
+      return JSON.parse(p.calls[0].body).messages;
+    } finally {p.destroyPeer();await pause();}
+  }
+  const a=await ask('AAAA222222','第一个话题');
+  assert.equal(a.length,2);
+  const b=await ask('BBBB333333','另一个群');
+  assert.equal(b.length,2);
+  assert.doesNotMatch(JSON.stringify(b),/第一个话题/);
+  const next=await ask('AAAA222222','继续解释');
+  assert.deepEqual(next.map(x=>x.role),['system','user','assistant','user']);
+  assert.equal(next[1].content,a[1].content);
+  assert.equal(next[2].content,'回复成功');
+  assert.match(next[3].content,/继续解释/);
+  assert.doesNotMatch(next[3].content,/第一个话题|另一个群/);
+  assert.doesNotMatch(file('group.html'),/recordScreen|screenFile|录屏/);
+});
+
+test('RTC 通道打开但没有入群确认时，中继仍能完成握手',async t=>{
+  const host=page(), member=page('Chrome',class {});
+  t.after(()=>{member.destroyPeer();host.destroyPeer();});
+  enter(host,true);
+  await waitFor(()=>host.state.connected);
+  const pending=new EventEmitter();
+  pending.open=true;
+  pending.send=()=>{};
+  pending.close=()=>{pending.open=false;pending.emit('close');};
+  member.ctx.Peer=class extends EventEmitter {
+    open=true;
+    destroy(){}
+    connect(){return pending;}
   };
-  p.ctx.bindScreen(()=>1,b=>{sent.push(b);return true;},()=>{});
-  await p.get('#recordScreen').click();
-  p.get('#cancelScreen').click();
-  await pause();
-  assert.equal(stops,1);
-  await p.get('#recordScreen').click();
-  await p.get('#recordScreen').click();
-  await pause();
-  assert.equal(sent.length,0);
-  assert.match(p.get('#screenPreview').src,/^blob:/);
-  p.get('#sendScreen').click();
-  assert.equal(sent.length,1);
-  assert.equal(sent[0].type,'video/mp4');
-  assert.equal(stops,2);
-  assert.doesNotMatch(file('group.html'),/chooseAudio|audioFile/);
+  let fallback;
+  member.ctx.setTimeout=(fn,ms)=>{if(ms===1800) fallback=fn;return 1;};
+  enter(member,false);
+  member.state.peer.emit('open');
+  pending.emit('open');
+  assert.equal(member.state.connected,false);
+  fallback();
+  await waitFor(()=>member.state.connected);
+  assert.equal(member.state.hostConn.relay,true);
+  assert.equal(pending.open,false);
+  member.get('#msgInput').value='切换后发送';
+  member.sendText();
+  await waitFor(()=>host.state.history.some(m=>m.text==='切换后发送'));
+});
+
+test('成员早于群主上线时保留入群重试',async t=>{
+  const host=page(),member=page();
+  t.after(()=>{member.destroyPeer();host.destroyPeer();});
+  let retry;
+  member.ctx.setTimeout=(fn,ms)=>{if(ms===6000)retry=fn;return 1;};
+  enter(member,false);
+  await waitFor(()=>retry);
+  assert.match(member.get('#connBanner').textContent,/群主尚未上线/);
+  enter(host,true);
+  await waitFor(()=>host.state.connected);
+  retry();
+  await waitFor(()=>member.state.connected);
+  assert.equal(member.state.role,'member');
 });

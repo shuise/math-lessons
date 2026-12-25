@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, statSync, readFileSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import talkHandler from '../api/talk.mjs';
 import qaHandler from '../api/qa.mjs';
 
 // 加载根目录 .env（若存在，不覆盖已有环境变量）
@@ -36,6 +37,8 @@ const MIME = {
 
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+
+  if (url.pathname === '/api/talk') return talkHandler(req,res);
 
   if (url.pathname === '/api/qa' && req.method === 'POST') {
     const chunks = [];

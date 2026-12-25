@@ -60,7 +60,7 @@ export default async function talk(req,res) {
     rooms.set(d.code,room);
     return reply(200,{id:room.host.id,token:room.host.token});
   }
-  if (!room) return reply(404);
+  if (!room) return reply(404,{error:'room_missing'});
   if (d.op==='join') {
     if (room.members.size>=24) return reply(429);
     const member=endpoint();

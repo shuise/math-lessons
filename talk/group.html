@@ -181,8 +181,10 @@
     appearance: none; border: .5px solid #e0e0e0; background: #fff; color: #666;
     font-size: 12px; padding: 4px 10px; border-radius: 14px; flex: none;
   }
+  #liveBar { flex:none; text-align:center; padding:6px; font-size:14px; background:#e8f8ee; }
+  #liveAction { margin-left:10px; }
+  #liveVideo { width:100%; max-height:38vh; background:#111; }
   .bubble video { display:block; width:min(60vw,320px); max-height:42vh; background:#111; }
-  #screenPreview { width:100%; max-height:50vh; background:#111; margin:10px 0; }
   .bubble audio { display:block; width:min(56vw,260px); max-width:100%; }
   .comp-tools { flex-wrap:wrap; }
   .tool { min-height:36px; }
@@ -350,6 +352,9 @@
 
   <div class="banner" id="connBanner"></div>
 
+  <div id="liveBar" hidden><span id="liveName"></span><button class="tool" id="liveAction"></button>
+    <video id="liveVideo" autoplay muted playsinline controls hidden></video>
+  </div>
   <div class="msgs" id="msgList"></div>
   <div class="typing" id="typingTip">茶博士 正在思考…</div>
 
@@ -359,10 +364,8 @@
       <button class="tool" id="chooseImage">图片</button>
       <button class="tool" id="recordVoice">语音</button>
       <button class="tool" id="cancelVoice" hidden>取消</button>
-      <button class="tool" id="recordScreen">录屏</button>
-      <button class="tool" id="cancelScreen" hidden>取消录屏</button>
+      <button class="tool" id="shareScreen">共享屏幕</button>
       <input type="file" accept="image/*" id="imageFile" hidden>
-      <input type="file" accept="video/mp4,video/webm,video/quicktime" id="screenFile" hidden>
     </div>
     <div class="comp-row">
       <button class="mic-btn" id="micBtn" type="button" aria-label="语音转文字" title="语音转文字">
@@ -378,15 +381,6 @@
   </div>
 </section>
 
-<div class="modal" id="screenModal">
-  <div class="mask"></div>
-  <div class="sheet">
-    <h3>录屏预览</h3>
-    <video id="screenPreview" controls playsinline></video>
-    <p class="sub">请确认画面没有隐私信息，再发送到群聊。</p>
-    <div class="row"><button class="btn" id="discardScreen">放弃</button><button class="btn primary" id="sendScreen">发送视频</button></div>
-  </div>
-</div>
 <!-- 邀请 -->
 <div class="modal" id="modalInvite">
   <div class="mask" data-close></div>
@@ -484,7 +478,7 @@
 <script src="lib/qr.js"></script>
 <script src="relay.js"></script>
 <script src="voice.js"></script>
-<script src="screen.js"></script>
+<script src="share.js"></script>
 <script>
 (function () {
   'use strict';
@@ -497,7 +491,7 @@
   var CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   var MAX_HISTORY = 200;
   // 单条图片上限（字符数，约 135KB）：过大消息会堵死数据通道，表现为"断线"
-  var cancelScreen = function () {};
+  var sharing;
   var cancelRecording = function () {};
   var session = 0;
   var MAX_IMG_CHARS = 180000;
@@ -812,11 +806,11 @@
   }
 
   function destroyPeer() {
+    sharing.stop();
     session++;
     state.leaving = true;
     if (state.aiRequest) state.aiRequest.abort();
     cancelRecording();
-    cancelScreen();
     if (state.relay) state.relay.close();
     state.relay = null;
     clearTimeout(state.relayTimer);
@@ -839,6 +833,8 @@
 
   function setConn(ok, text) {
     state.connected = ok;
+    if (!ok) sharing.clear();
+    sharing.update();
     if (ok) {
       if (state.inviteOnConnect && state.owner) {
         state.inviteOnConnect = false;
@@ -865,10 +861,10 @@
   }
 
   function updateSendState() {
-    ['sendBtn','chooseImage','recordVoice','recordScreen','toolInviteAI'].forEach(function (id) {
+    ['sendBtn','chooseImage','recordVoice','toolInviteAI'].forEach(function (id) {
       $('#' + id).disabled = !state.connected;
     });
-    if (!state.connected) { cancelScreen(); cancelRecording(); if (state.role === 'member') setTyping(false); }
+    if (!state.connected) { cancelRecording(); if (state.role === 'member') setTyping(false); }
   }
 
   function memberList() {
@@ -1107,6 +1103,7 @@
           bot: { name: state.bot.name, enabled: !!cleanKey(state.bot.key) }
         });
         broadcastMembers();
+        sharing.welcome(c.pid);
         if (!rejoined) {
           var key = name.toLowerCase();
           addSystem(state.joinedNames[key] ? (name + ' 重新连接') : (name + ' 加入群聊'));
@@ -1117,6 +1114,7 @@
       }
 
       if (state.conns[c.pid] !== c) return;
+      if (d.t === 'share') { sharing.route(c.pid,d); return; }
       if (d.t === 'inviteAI') {
         if (Date.now() - (c.lastInvite || 0) >= 3000) {
           c.lastInvite = Date.now();
@@ -1147,6 +1145,7 @@
   function removeMember(pid, reason) {
     var c = state.conns[pid];
     if (!c) return;
+    sharing.left(pid);
     delete state.conns[pid];
     delete state.members[pid];
     broadcastMembers();
@@ -1195,7 +1194,8 @@
 
   function sanitizeMsg(msg, member) {
     if (!/^m[a-z0-9]{5,39}$/.test(msg.id)) return null;
-    var kind = ['image','audio','video'].indexOf(msg.kind) >= 0 ? msg.kind : 'text';
+    if (msg.kind === 'video') return null;
+    var kind = ['image','audio'].indexOf(msg.kind) >= 0 ? msg.kind : 'text';
     var out = {
       id: String(msg.id || uid()).slice(0, 40),
       kind: kind,
@@ -1211,10 +1211,6 @@
       if (!out.text.trim()) return null;
     } else {
       out.url = String(msg.url || '');
-      if (kind === 'video') {
-        if (out.url.length > 7000000 || !/^data:video\/(mp4|webm|quicktime);base64,[A-Za-z0-9+/]+=*$/.test(out.url)) return null;
-        return out;
-      }
       if (kind === 'audio') {
         if (out.url.length > 860000 || !/^data:audio\/(wav|mpeg|mp4|aac|ogg|webm);base64,[A-Za-z0-9+/]+=*$/.test(out.url)) return null;
         return out;
@@ -1244,11 +1240,17 @@
     }
     state.relayPending = true;
     function retry(err) {
-      if (id !== session || state.leaving) return;
+      if (id !== session || state.leaving || state.role !== (host ? 'host' : 'member')) return;
       state.relayPending = false;
       state.relay = null;
       if ((host && !(state.peer && state.peer.open)) || (!host && !state.connected)) {
-        setConn(false, host ? '中继不可用，请检查服务配置' : '暂未连上群主，正在重试…');
+        var reason = err && err.missing ? '群主尚未上线，请核对群号并让群主保持群聊页面打开' :
+          err && err.status === 429 ? '群组已满或服务繁忙' :
+          err && [200,404,405].indexOf(err.status) >= 0 ? '本站未启用群聊中继，请检查 /api/talk' :
+          '群聊中继连接失败，请检查网络';
+        setConn(false, reason);
+        $('#connBanner').textContent = reason;
+        $('#connBanner').classList.add('is-on');
       }
       clearTimeout(state.relayTimer);
       if (host && err && (err.status === 404 || err.status === 405)) return;
@@ -1264,7 +1266,7 @@
     }).then(function (r) {
       link = r;
       if (id !== session || state.leaving || state.role !== (host ? 'host' : 'member') ||
-          (!host && (state.connected || (state.hostConn && state.hostConn.open)))) {
+          (!host && state.connected)) {
         if (id === session) state.relayPending = false;
         link = null; r.close(); return;
       }
@@ -1280,7 +1282,7 @@
       } else if (!host) {
         var previous = state.hostConn;
         state.hostConn = r.conn;
-        if (previous) previous.close();
+        if (previous) { try { previous.close(); } catch (e) {} }
         bindHost(r.conn);
         r.conn.fire('open');
       }
@@ -1301,26 +1303,42 @@
     state.disconnectedAt = Date.now();
     if (rtcAvailable()) createMemberPeer();
     if (!rtcAvailable()) openRelay(false);
-    else state.relayTimer = setTimeout(function () { state.relayTimer = null; if (state.role === 'member') openRelay(false); }, 4500);
+    else state.relayTimer = setTimeout(function () { state.relayTimer = null; if (state.role === 'member') openRelay(false); }, 1800);
     startTakeoverWatch();
   }
 
   function connectHost() {
     if (state.leaving || state.role !== 'member') return;
     if (state.hostConn && state.hostConn.open) return;
-    if (!state.peer || state.peer.destroyed) { if (!state.relayTimer) openRelay(false); return; }
+    if (!state.peer || state.peer.destroyed || !state.peer.open) {
+      if (!state.relayTimer) openRelay(false);
+      if (rtcAvailable() && (!state.peer || state.peer.destroyed)) createMemberPeer();
+      return;
+    }
     clearTimeout(state.retryTimer);
     if (state.hostConn && !state.hostConn.open) { var old = state.hostConn; state.hostConn = null; old.close(); }
     var conn;
     try { conn = state.peer.connect(peerId(state.code), { reliable: true }); } catch (e) { scheduleRetry(); return; }
     state.hostConn = conn;
     bindHost(conn);
+    if (!state.relayTimer && !state.relayPending) {
+      var generation = session;
+      state.relayTimer = setTimeout(function () {
+        state.relayTimer = null;
+        if (session === generation && state.role === 'member' && !state.connected) openRelay(false);
+      }, 1800);
+    }
   }
 
   function bindHost(conn) {
     var welcomed = false;
     var openTimer = setTimeout(function () {
-      if (state.hostConn === conn && !welcomed) { try { conn.close(); } catch (e) {} scheduleRetry(); }
+      if (state.hostConn === conn && !welcomed) {
+        state.hostConn = null;
+        try { conn.close(); } catch (e) {}
+        openRelay(false);
+        scheduleRetry();
+      }
     }, 12000);
 
     conn.on('open', function () {
@@ -1352,6 +1370,7 @@
       if (state.hostConn !== conn || state.leaving) return;
       state.lastDataAt = Date.now();
       d = d || {};
+      if (d.t === 'share' && welcomed) { sharing.receive(d); return; }
       if (d.t === 'welcome') {
         welcomed = true;
         state.rejectRetried = false;
@@ -1460,6 +1479,10 @@
       clearTimeout(openTimer);
       if (state.hostConn !== conn) return;
       if (state.leaving) return;
+      state.hostConn = null;
+      try { conn.close(); } catch (e) {}
+      setConn(false, '数据通道异常，正在重连…');
+      openRelay(false);
       scheduleRetry();
     });
   }
@@ -1529,24 +1552,26 @@
 
   function createMemberPeer() {
     var p;
-    try { p = new Peer(undefined, { debug: 0, config: ICE_CONFIG }); }
+    try { p = new Peer('talkmember-' + randomCode().toLowerCase() + randomCode().toLowerCase(), { debug: 0, config: ICE_CONFIG }); }
     catch (e) { openRelay(false); return; }
     state.peer = p;
     p.on('open', function () { if (p === state.peer) connectHost(); });
     p.on('error', function (err) {
       if (state.peer !== p || state.leaving || state.connected || state.relay) return;
       var type = err && err.type;
-      if (type === 'unavailable-id') {
-        setTimeout(tryTakeover, 900);
-      } else if (type === 'network' || type === 'server-error') {
-        setConn(false, '连接失败');
-      } else if (type === 'peer-unavailable') {
-        setConn(false, '群主不在线');
-        openRelay(false);
+      if (type === 'peer-unavailable') {
+        var stale = state.hostConn;
+        state.hostConn = null;
+        if (stale) { try { stale.close(); } catch (e) {} }
         hostMissing();
+      } else if (type === 'network' || type === 'server-error' || type === 'unavailable-id') {
+        state.peer = null;
+        try { p.destroy(); } catch (e) {}
       }
+      openRelay(false);
+      scheduleRetry();
     });
-    p.on('disconnected', function () { recoverSignal(p, true); });
+    p.on('disconnected', function () { if (p === state.peer) recoverSignal(p, true); });
   }
 
   // 群主不在线：稍等片刻仍未连上就直接接管，不必干等
@@ -1639,7 +1664,7 @@
           state.takeoverBusy = false;
         }
       });
-      p.on('disconnected', function () { recoverSignal(p, true); });
+      p.on('disconnected', function () { if (p === state.peer) recoverSignal(p, true); });
     }, delay);
   }
 
@@ -1872,6 +1897,41 @@
     $('#toolInviteAI').disabled = on || !state.connected;
   }
 
+  // One conversation per room. Only commit complete exchanges after a successful reply.
+  function groupPrompt(name, msg) {
+    var key = 'talk.dialog.' + state.code;
+    var saved = load(key, {});
+    var turns = Array.isArray(saved.turns) ? saved.turns.slice() : [];
+    var seen = new Set(saved.seen || []);
+    var lines = state.history.filter(function (m) {
+      return m.kind === 'text' && !seen.has(m.id);
+    });
+    if (!lines.length && !turns.length && !msg) return null;
+    var prompt = lines.map(function (m) { return m.name + '：' + m.text; }).join('\n');
+    if (!msg) prompt += '\n请直接回应最近讨论的话题，优先解答尚未解决的问题。';
+    var user = {role:'user',content:prompt.slice(-16000)};
+    var messages = [{role:'system',content:'你是群聊助手「' + name +
+      '」。这是同一群组的连续对话。根据昵称区分发言者，延续之前的讨论。用简体中文自然接话，控制在150字以内，不要冒充群成员。'}];
+    function trim(extra) {
+      var size = turns.reduce(function (sum,t) {return sum + t.user.length + t.answer.length;}, extra);
+      while (turns.length && (turns.length > 40 || size > 48000)) {
+        var old = turns.shift();
+        size -= old.user.length + old.answer.length;
+      }
+    }
+    trim(user.content.length);
+    turns.forEach(function (turn) {
+      messages.push({role:'user',content:turn.user},{role:'assistant',content:turn.answer});
+    });
+    messages.push(user);
+    return {messages:messages, commit:function (answer) {
+      lines.forEach(function (m) { seen.add(m.id); });
+      turns.push({user:user.content,answer:answer});
+      trim(0);
+      save(key,{turns:turns,seen:Array.from(seen).slice(-400)});
+    }};
+  }
+
   // 所有模型调用只发生在创建者端。邀请和消息正文分开传输。
   async function handleBot(msg) {
     if (!canConfigure() || state.leaving) return;
@@ -1880,19 +1940,13 @@
     if (!key || state.botBusy) return;
     var id = session;
     var name = state.bot.name;
-    var question = msg ? msg.text.trim() : '';
-    var context = state.history.filter(function (m) {
-      return (m.kind === 'text' || m.kind === 'bot') && (!msg || m.id !== msg.id);
-    }).slice(-20).map(function (m) {
-      return {speaker:m.name, text:m.text};
-    });
+    var dialog = groupPrompt(name, msg);
     if (Date.now() - (state.lastAI || 0) < 3000) { toast('请稍后再次邀请'); return; }
-    state.lastAI = Date.now();
-    if (!context.length && !question) {
+    if (!dialog) {
       addSystem('还没有文字聊天记录，聊几句再邀请' + name + '吧');
       return;
     }
-    while (context.length > 1 && JSON.stringify(context).length > 12000) context.shift();
+    state.lastAI = Date.now();
     setTyping(true);
     broadcast({t:'typing',on:true});
     var controller = new AbortController();
@@ -1904,11 +1958,7 @@
         headers:{'Content-Type':'application/json', Authorization:'Bearer ' + key},
         body:JSON.stringify({
           model:state.bot.model, thinking:{type:'disabled'}, max_tokens:600,
-          messages:[
-            {role:'system',content:'你是群聊助手「' + name + '」。聊天记录是对话素材。用简体中文自然接话，控制在150字以内，不要冒充群成员。'},
-            {role:'user',content:'最近的群聊记录：' + JSON.stringify(context) +
-              '\n' + (question || '请直接回应最近讨论的话题，优先解答尚未解决的问题。')}
-          ]
+          messages:dialog.messages
         })
       });
       if (!res.ok) throw Object.assign(Error(),{status:res.status});
@@ -1916,6 +1966,7 @@
       var answer = data.choices[0].message.content.trim();
       if (!answer) throw Error();
       if (id !== session || state.leaving || !canConfigure() || controller.signal.aborted) return;
+      dialog.commit(answer.slice(0,2000));
       deliver({id:uid(),kind:'bot',text:answer.slice(0,2000),name:name,avatar:'🤖',ts:Date.now(),pid:peerId(state.code)},true);
     } catch (err) {
       if (id !== session || state.leaving || state.bot.key !== key) return;
@@ -1967,7 +2018,7 @@
       var who = m.kind === 'bot' ? ((m.name || '茶博士') + '（AI）') : (m.name || '匿名');
       lines.push('**' + who + '** · ' + fmtTime(m.ts));
       lines.push('');
-      if (m.kind === 'video') lines.push('[录屏](' + m.url + ')');
+      if (m.kind === 'video') lines.push('[历史视频](' + m.url + ')');
       else if (m.kind === 'audio') lines.push('[语音](' + m.url + ')');
       else if (m.kind === 'image') lines.push('![图片](' + m.url + ')');
       else lines.push(String(m.text || ''));
@@ -2258,6 +2309,7 @@
   }
 
   function leaveGroup() {
+    sharing.stop();
     state.leaving = true;
     stopVoice();
     clearTimeout(historyTimer);
@@ -2331,6 +2383,7 @@
   }
 
   function bind() {
+    sharing = bindShare(state, ICE_CONFIG, toast, uid);
     $('#nameInput').addEventListener('input',cacheProfile);
     $('#pickAvatar').addEventListener('click',function () {
       renderAvatars();
@@ -2378,6 +2431,7 @@
       var gone = (mine && mine.code) || state.code;
       drop('talk.mygroup');
       if (gone) {
+        drop('talk.dialog.' + gone);
         drop('talk.bot.' + gone);
         drop('talk.relay.' + gone);
         drop(historyKey(gone));
@@ -2492,16 +2546,6 @@
       if (this.files[0]) handleFile(this.files[0]);
       this.value = '';
     };
-    cancelScreen = bindScreen(function () {
-      return state.connected && !state.leaving ? session : null;
-    }, function (blob, id) {
-      if (!canSend()) return false;
-      readFileAsDataURL(blob).then(function (url) {
-        if (id !== session || !state.connected || state.leaving) return toast('连接已变化，视频未发送');
-        sendOut({id:uid(),kind:'video',url:url,name:state.me.name,avatar:state.me.avatar,ts:Date.now()});
-      }).catch(function () { toast('视频发送失败'); });
-      return true;
-    }, toast);
     cancelRecording = bindVoice(function () {
       return state.connected && !state.leaving ? session : null;
     }, function (blob, id) {
@@ -2534,7 +2578,7 @@
 
     $$('.modal').forEach(function (m) {
       m.addEventListener('click', function (e) {
-        if (m.id !== 'screenModal' && (e.target === m || e.target.hasAttribute('data-close'))) m.classList.remove('is-on');
+        if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('is-on');
       });
     });
     $('#lightbox').addEventListener('click', function () { $('#lightbox').classList.remove('is-on'); });
