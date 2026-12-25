@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="320" viewBox="0 0 400 320" role="img">
+<style>text{font-family:"Times New Roman","Songti SC",serif;fill:#1b1b1b}.lbl{font-style:italic}.cap{font-size:12px;fill:#555}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/></marker></defs>
+
+<rect x="0" y="0" width="400" height="320" fill="#ffffff"/>
+<line x1="53.8" y1="245.3" x2="346.2" y2="245.3" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+<line x1="102.5" y1="294.0" x2="102.5" y2="26.0" stroke="#555" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text x="332.2" y="261.3" font-size="13" class="lbl" fill="#1b1b1b" text-anchor="start">x</text>
+<text x="110.5" y="32.0" font-size="13" class="lbl" fill="#1b1b1b" text-anchor="start">y</text>
+<text x="88.5" y="260.3" font-size="12" fill="#1b1b1b" text-anchor="start">O</text>
+<circle cx="248.7" cy="123.5" r="73.09" stroke="#2c6fbb" stroke-width="1.4" fill="none"/>
+<circle cx="248.7" cy="123.5" r="3.2" fill="#c0392b"/>
+<text x="254.7" y="117.5" class="lbl" font-size="14">Z0</text>
+<line x1="102.5" y1="245.3" x2="248.7" y2="123.5" stroke="#7f8c8d" stroke-width="1" stroke-dasharray="5,4"/>
+<circle cx="102.5" cy="245.3" r="3.2" fill="#c0392b"/>
+<text x="88.5" y="259.3" class="lbl" font-size="14">O</text>
+
+</svg>

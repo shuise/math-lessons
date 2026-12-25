@@ -79,6 +79,43 @@
     letter-spacing: .3px;
   }
 
+  .sol-btn {
+    margin-left: auto;
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0 0 0 14px;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .sol-btn::before { content: "＋ "; }
+  .sol-btn[aria-expanded="true"]::before { content: "－ "; }
+  .sol-btn:hover { color: var(--warm); }
+
+  .sol { margin: 5px 0 2px; }
+  .sol .ana {
+    margin: 0 0 8px;
+    padding-left: 11px;
+    font-size: 13.4px;
+    line-height: 1.95;
+    color: #5b656b;
+  }
+  .sol .ana b { color: var(--accent); font-weight: 600; margin-right: 3px; }
+  .sol .ans {
+    padding: 10px;
+    border-radius: 8px;
+    background: #f4f3ef;
+    font-size: 13.6px;
+    line-height: 1.95;
+    color: var(--ink-soft);
+  }
+  .sol .ans p { margin: 3px 0; }
+  .sol .ans .katex-display { margin: 4px 0; overflow-x: auto; overflow-y: hidden; }
+  .sol .ans .katex-display .katex { font-size: .95em; }
+  .key { color: #c62828; }
+
   .q p {
     margin: 0;
     font-size: 14.6px;
@@ -99,9 +136,10 @@
     h1 { font-size: 30px; }
     .q { padding: 7px 2px 8px; }
     .q p { font-size: 15.5px; }
+    .sol .ana { font-size: 13.9px; }
+    .sol .ans { font-size: 14.2px; }
   }
 
-  /* 打印：A4 单页排版，压缩留白，题目尽量一行 */
   /* 打印：只输出题目本身，A4 一页 */
   @media print {
     @page { size: A4; margin: 14mm 16mm; }
@@ -120,6 +158,8 @@
     .no { font-size: 10.5pt; margin-right: 6px; }
     .tag { display: none; }
     .q p { display: inline; font-size: 11pt; line-height: 1.9; color: #000; }
+    .sol-btn { display: none; }
+    .sol { display: none !important; }
   }
 </style>
 </head>
@@ -129,7 +169,7 @@
   <header class="hero">
     <p class="eyebrow">数学竞赛 · 代数与数论</p>
     <h1>代数与数论题集</h1>
-    <p class="meta">共 22 题 · 解方程、因式分解、代数式求值、数论证明</p>
+    <p class="meta">共 22 题 · 按难度由易到难排列 · 解方程、因式分解、代数式求值、数论证明</p>
     <nav class="filters" id="filters">
       <button class="chip is-on" data-filter="all">全部 <span>22</span></button>
       <button class="chip" data-filter="solve">解方程 <span>9</span></button>
@@ -141,114 +181,409 @@
 
   <main class="list" id="list">
 
-    <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">01</span><span class="tag">解方程</span></div>
-      <p>解方程：$(x+8)^{2025}+x^{2025}+2x+8=0$</p>
+    <article class="q" data-type="factor">
+      <div class="q-head"><span class="no">01</span><span class="tag">因式分解</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>因式分解：$x^4+5x^2+9$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>三项且只有 $x^4$、$x^2$ 和常数，缺 $x^3$、$x$ 项——本质上是 $x^2$ 的二次式。若直接当二次式求根，判别式 $25-36\lt0$，说明在 $x^2$ 上拆不动，只能把 $5x^2$ 拆开：一部分补成完全平方（需要 $6x^2$），剩下的 $x^2$ 留作平方差。</p>
+        <div class="ans">        <p>把 $5x^2$ 拆成 $9x^2-x^2$，先配成完全平方，再用平方差：</p>
+        <p>$$x^4+5x^2+9=(x^2+3)^2-x^2$$</p>
+        <p>$$=(x^2-x+3)(x^2+x+3)$$</p>
+        <p><span class="key">【关键步骤】</span>首末两项 $x^4$、$9$ 分别是 $x^2$、$3$ 的平方，中间本应是 $2\cdot x^2\cdot3=6x^2$，和 $5x^2$ 只差一个 $x^2$ —— 所以把 $5x^2$ 拆成 $9x^2-x^2$，就能同时得到“完全平方”和“平方差”两种结构。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="value">
+      <div class="q-head"><span class="no">02</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>已知 $x^3-4x^2+8x-8=0$，求 $x^3$。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>三次方程没有可用的求根公式，先试整数根——整系数方程的有理根必是常数项 $-8$ 的因数。试到 $x=2$ 命中即可降为二次；再用配方说明二次因子恒正，才能断言解唯一（只猜根而不验证会漏解）。</p>
+        <div class="ans">        <p>试整数根：$x=2$ 时 $8-16+16-8=0$，故有因式 $x-2$，分解得</p>
+        <p>$$x^3-4x^2+8x-8=(x-2)(x^2-2x+4)$$</p>
+        <p>$$=(x-2)\left[(x-1)^2+3\right]$$</p>
+        <p>因 $(x-1)^2+3&gt;0$，方程只有实根 $x=2$，所以 $x^3=8$。</p>
+        <p><span class="key">【关键步骤】</span>整系数方程若有有理根，只能是常数项 $-8$ 的因数（$\pm1,\pm2,\pm4,\pm8$），先试根把三次降成二次；再用配方判断二次因子恒正，从而根唯一。</p>
+      
+        </div>
+      </div>
     </article>
 
     <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">02</span><span class="tag">解方程</span></div>
-      <p>解方程：$\dfrac{11x-6}{6x-11}=x^4$</p>
+      <div class="q-head"><span class="no">03</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>解方程：$(x+1)(x+2)(x+3)=336$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>三个因式的“中心”都是 $x+2$，这种等距结构正适合取中间值作新变量：展开时首末项互相抵消，只剩 $y^3-y$ 这种好试根的形式。$336$ 虽是 $6\cdot7\cdot8$，但猜根不安全，必须用判别式排除其他实根。</p>
+        <div class="ans">        <p>三个因子关于中间那个对称，令 $y=x+2$：</p>
+        <p>$$(y-1)y(y+1)=y^3-y=336$$</p>
+        <p>试根 $y=7$：$343-7=336$，于是</p>
+        <p>$$y^3-y-336=(y-7)(y^2+7y+48)$$</p>
+        <p>而 $y^2+7y+48$ 的判别式 $49-192&lt;0$，无实根，故 $y=7$，即 $x=5$。</p>
+        <p><span class="key">【关键步骤】</span>三个连续一次因式相乘，取中间因子作新变量，展开后只剩 $y^3-y$（奇式），一个整数根试出即可；唯一性靠二次因子的判别式确认。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="value">
+      <div class="q-head"><span class="no">04</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>已知 $3^m+3^n=28$，$m+n=3$，求 $mn=\underline{\hspace{1.2cm}}$。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>两个指数都未知，硬解指数方程不现实；但条件是 $m+n$，而指数相加对应幂相乘，所以 $3^m\cdot3^n=3^3=27$ 是已知的。于是问题变成“已知和与积”，落回一元二次（韦达定理），不必解出 $m,n$。</p>
+        <div class="ans">        <p>令 $p=3^m,\ q=3^n$，把两个条件合成“和与积”：</p>
+        <p>$$p+q=28,\qquad pq=3^{m+n}=3^3=27$$</p>
+        <p>由韦达定理，$p,q$ 是 $t^2-28t+27=0$ 的两根，即 $\{p,q\}=\{1,27\}$，故 $\{m,n\}=\{0,3\}$，$mn=0$。</p>
+        <p><span class="key">【关键步骤】</span>指数相加等于幂相乘：$3^{m+n}=3^m\cdot3^n$。把 $3^m,3^n$ 当作整体，条件就变成“和 $28$、积 $27$”，不必解指数方程。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="solve">
+      <div class="q-head"><span class="no">05</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>解方程：$9^{\sin^2 x}+9^{\cos^2 x}=10$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>底数相同，指数是 $\sin^2x$ 与 $\cos^2x$，两者之和恒为 $1$——这是本题唯一可用的结构。指数和为定值，意味着两项的乘积也是定值 $9$，于是又变成“和 $10$、积 $9$”，两项只能是 $1$ 与 $9$。</p>
+        <div class="ans">        <p>设 $a=9^{\sin^2x},\ b=9^{\cos^2x}$，则</p>
+        <p>$$a+b=10,\qquad ab=9^{\sin^2x+\cos^2x}=9^1=9$$</p>
+        <p>于是 $a,b$ 是 $t^2-10t+9=0$ 的两根，$\{a,b\}=\{1,9\}$，即 $\sin^2x=0$ 或 $\sin^2x=1$。</p>
+        <p>解得 $x=\frac{k\pi}{2}\ (k\in\mathbb{Z})$。</p>
+        <p><span class="key">【关键步骤】</span>两项的指数满足 $\sin^2x+\cos^2x=1$，所以乘积恒为 $9$；再用“和与积”构造一元二次方程，就把指数问题变成了 $\sin^2x$ 取值问题。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="solve">
+      <div class="q-head"><span class="no">06</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>解方程：$\frac{m^8}{9}+\frac{m^4}{9}+\frac{m^2}{9}=\frac{1}{3}$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>方程只出现 $m$ 的偶次幂，说明真正的主元是 $m^2$：令 $u=m^2$ 就从八次降到四次。四次仍不好解，先试 $u=1$ 命中再因式分解；关键还要说明余下的三次因子在 $u\ge0$ 时恒正，否则会漏掉别的根。</p>
+        <div class="ans">        <p>两边乘 $9$ 得 $m^8+m^4+m^2=3$。只出现偶次项，令 $u=m^2\ge0$：</p>
+        <p>$$u^4+u^2+u-3=0$$</p>
+        <p>试根 $u=1$：$1+1+1-3=0$，于是</p>
+        <p>$$u^4+u^2+u-3=(u-1)(u^3+u^2+2u+3)$$</p>
+        <p>当 $u\ge0$ 时 $u^3+u^2+2u+3&gt;0$，故只有 $u=1$，即 $m=\pm1$（验证：$\frac{3}{9}=\frac13$）。</p>
+        <p><span class="key">【关键步骤】</span>方程只含 $m$ 的偶次幂，令 $u=m^2\ge0$ 立刻降到四次；分解之后必须用“$u\ge0$ 时余因子恒正”排除其余根，这一步保证了 $m=\pm1$ 是全部解。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="value">
+      <div class="q-head"><span class="no">07</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>已知 $x^2+x-1=0$，求 $\frac{x^5+5x^2+8}{x^2+x+1}$ 的值。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>条件只给二次关系，而要算五次式与分式的值——这是“低次条件求高次值”的标准信号：不该去解 $x$ 的无理根，而应用 $x^2=1-x$ 反复降次，把五次式压成一次式；分母恰好是定值，最后含 $x$ 的项会自动抵消。</p>
+        <div class="ans">        <p>由条件得 $x^2=1-x$，且分母 $x^2+x+1=2$。逐次把高次项降成一次式：</p>
+        <p>$$x^3=x\cdot x^2=x(1-x)=2x-1$$</p>
+        <p>$$x^4=x(2x-1)=2x^2-x=2-3x$$</p>
+        <p>$$x^5=x(2-3x)=2x-3x^2=5x-3$$</p>
+        <p>所以分子 $=(5x-3)+5(1-x)+8=10$，原式 $=\frac{10}{2}=5$。</p>
+        <p><span class="key">【关键步骤】</span>条件给的是二次关系 $x^2=1-x$，每见到 $x^2$ 就替换，高次项会一路降成 $ax+b$；已知量都化成一次式后，含 $x$ 的项自然抵消。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="value">
+      <div class="q-head"><span class="no">08</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>已知 $x^2-3x+1=0$，求 $x^3-2x+\frac{2}{x^2}$ 的值。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>式子里同时出现 $x^3$ 与 $\frac1{x^2}$，提示把方程两边除以 $x$：得到 $x+\frac1x=3$，于是 $\frac1x=3-x$ 也是一次式，$\frac1{x^2}$ 用它平方代替，全式统一成一次式后 $x$ 就消掉了。</p>
+        <div class="ans">        <p>$x\ne0$，两边除以 $x$ 得 $x+\frac1x=3$，即 $\frac1x=3-x$。于是</p>
+        <p>$$x^3=x\cdot x^2=x(3x-1)=3x^2-x=8x-3$$</p>
+        <p>$$\frac{1}{x^2}=(3-x)^2=9-6x+x^2=8-3x$$</p>
+        <p>原式 $=(8x-3)-2x+2(8-3x)=13$。</p>
+        <p><span class="key">【关键步骤】</span>方程两边除以 $x$ 得到 $x+\frac1x=3$，于是 $\frac1x=3-x$ 也是一次式，$\frac1{x^2}$ 用它的平方表示（再用 $x^2=3x-1$ 降次），整题就变成一次式运算。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="value">
+      <div class="q-head"><span class="no">09</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>已知 $a+b=1$，$ab=-2$，求 $a^7+b^7$。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>条件是 $a,b$ 的和与积，要求七次幂和。幂和只由“和与积”决定，可以用递推 $s_n=(a+b)s_{n-1}-ab\,s_{n-2}$ 逐级推上去——既不必解出 $a,b$，也避开七次展开。</p>
+        <div class="ans">        <p>记 $s_n=a^n+b^n$。因 $a,b$ 是 $t^2-t-2=0$ 的两根，幂和满足递推</p>
+        <p>$$s_n=(a+b)s_{n-1}-ab\,s_{n-2}=s_{n-1}+2s_{n-2}$$</p>
+        <p>由 $s_0=2,\ s_1=1$ 依次得：</p>
+        <p>$$s_2=5,\ s_3=7,\ s_4=17,\ s_5=31,\ s_6=65,\ s_7=127$$</p>
+        <p>所以 $a^7+b^7=127$（本题 $a,b$ 就是 $2,-1$，$2^7-1=127$ 可作验算）。</p>
+        <p><span class="key">【关键步骤】</span>幂和整体递推：$s_n=(a+b)s_{n-1}-ab\,s_{n-2}$（牛顿恒等式）。只用“和与积”就能一路推上去，不必真的解出 $a,b$。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="solve">
+      <div class="q-head"><span class="no">10</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>若 $6^x+9^x=2^{2x+1}$，求 $x$。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>底数 $6,9,4$ 都是 $2$、$3$ 的幂，指数又都是 $x$ 的固定倍数，所以每项都能写成 $(2^x)^\alpha(3^x)^\beta$。同除 $9^x$ 消掉公共因子后，剩下的只含 $\left(\frac23\right)^x$，方程被“齐次化”成一元二次。</p>
+        <div class="ans">        <p>两边同除以 $9^x$，并记 $t=\left(\frac23\right)^x$：</p>
+        <p>$$\frac{6^x}{9^x}=\left(\frac23\right)^x=t,\qquad \frac{2^{2x+1}}{9^x}=2\left(\frac49\right)^x=2t^2$$</p>
+        <p>方程化为 $t+1=2t^2$，即 $2t^2-t-1=0$，得 $t=1$ 或 $t=-\frac12$（舍去，因 $t&gt;0$）。</p>
+        <p>由 $\left(\frac23\right)^x=1$ 得 $x=0$（验证：$1+1=2^{1}$）。</p>
+        <p><span class="key">【关键步骤】</span>$6,9,4$ 都是 $2$、$3$ 的幂，同除 $9^x$ 后每一项都变成 $t=\left(\frac23\right)^x$ 的幂，方程“齐次化”为一元二次。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="value">
+      <div class="q-head"><span class="no">11</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>若 $5\sqrt[3]{m}-14\sqrt[4]{m}=27$，则 $\sqrt[6]{m}=\underline{\hspace{1.2cm}}$。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>同一个 $m$ 的两个根式，指数分别是 $\frac13$ 与 $\frac14$：取公分母 $12$，令 $v=\sqrt[12]{m}$ 后两项变成 $v^4$ 与 $v^3$，根式方程就化成整式。反过来先平方只会让指数更乱。</p>
+        <div class="ans">        <p>设 $v=\sqrt[12]{m}\ge0$，则 $\sqrt[3]{m}=v^4,\ \sqrt[4]{m}=v^3$，方程变为整式：</p>
+        <p>$$5v^4-14v^3-27=0$$</p>
+        <p>$$\iff (v-3)(5v^3+v^2+3v+9)=0$$</p>
+        <p>当 $v\ge0$ 时 $5v^3+v^2+3v+9&gt;0$，故 $v=3$，于是 $\sqrt[6]{m}=v^2=9$。</p>
+        <p><span class="key">【关键步骤】</span>$\sqrt[3]{m}$、$\sqrt[4]{m}$ 的指数是 $\frac13,\frac14$，取公分母 $12$ 次根 $v=\sqrt[12]{m}$ 后两项分别变成 $v^4$、$v^3$，根式方程化为整式方程。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="value">
+      <div class="q-head"><span class="no">12</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>$\sqrt{x^2+9x+1}+\sqrt{x^2-7x+1}=4\sqrt{2x}$，<br>求 $\frac{1}{x^2}+x^2=\underline{\hspace{1.2cm}}$。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>两个根号内的式子只相差常数，右边又含 $\sqrt x$，同除 $\sqrt x$ 后 $x$ 与 $\frac1x$ 必然成对出现——这是对称化的信号；而所求 $\frac1{x^2}+x^2$ 正好是 $u=x+\frac1x$ 的函数（$u^2-2$），一换元就直奔目标。</p>
+        <div class="ans">        <p>$x&gt;0$，两边同除以 $\sqrt x$，并记 $u=x+\frac1x$：</p>
+        <p>$$\sqrt{u+9}+\sqrt{u-7}=4\sqrt2$$</p>
+        <p>两边平方：$(u+9)+(u-7)+2\sqrt{(u+9)(u-7)}=32$，即</p>
+        <p>$$\sqrt{u^2+2u-63}=15-u\qquad(\text{需 }u\le15)$$</p>
+        <p>再平方：$u^2+2u-63=225-30u+u^2$，得 $u=9$（满足 $u\le15$）。</p>
+        <p>所以 $\frac{1}{x^2}+x^2=u^2-2=79$。</p>
+        <p><span class="key">【关键步骤】</span>两个根号内只差常数，同除 $\sqrt x$ 后都成为 $x+\frac1x$ 的形式（对称化）；平方两次会引入增根，必须用 $u\le15$ 回代检验。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="solve">
+      <div class="q-head"><span class="no">13</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>已知 $x^5+(6-x)^5=1056$，求 $x=\text{?}$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>$x$ 与 $6-x$ 的和恒为 $6$，与 $x$ 无关，是典型对称结构：取中点 $y=x-3$，两底变成 $3+y$、$3-y$，五次展开时奇次项两两相消，只剩偶次项，次数当场降一半。</p>
+        <div class="ans">        <p>两底之和恒为 $6$，取中点换元 $y=x-3$，则 $x=y+3,\ 6-x=3-y$，奇次项成对抵消：</p>
+        <p>$$(y+3)^5+(3-y)^5=2\left(3^5+10\cdot3^3y^2+5\cdot3y^4\right)$$</p>
+        <p>$$=486+540y^2+30y^4$$</p>
+        <p>原方程化为 $y^4+18y^2-19=0$，即 $(y^2+19)(y^2-1)=0$，得 $y=\pm1$。</p>
+        <p>所以 $x=2$ 或 $x=4$（验证：$32+1024=1056$）。</p>
+        <p><span class="key">【关键步骤】</span>$(y+3)^5+(3-y)^5$ 中 $y$ 的奇次项系数互为相反数而抵消，只剩 $y^2,y^4$；再令 $u=y^2$ 降为二次。取中点换元是“两底和为常数”的通用手法。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="solve">
+      <div class="q-head"><span class="no">14</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>解方程：$(x+y)^2=(x-7)(y+7)$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>两个未知数只给一个方程，说明解必然很“特殊”。把 $x$ 当主元整理成二次方程、用判别式判断有无实解最直接：算出 $\Delta=-3(y+7)^2\le0$，只可能取 $0$，两个未知数便被同时钉死。</p>
+        <div class="ans">        <p>展开整理，并按 $x$ 的降幂排列：</p>
+        <p>$$x^2+(y-7)x+(y^2+7y+49)=0$$</p>
+        <p>把它看成关于 $x$ 的一元二次方程，判别式</p>
+        <p>$$\Delta=(y-7)^2-4(y^2+7y+49)=-3(y+7)^2\le0$$</p>
+        <p>有实解必须 $\Delta=0$，得 $y=-7$，此时 $x=-\frac{y-7}{2}=7$。</p>
+        <p>故原方程的解为 $(x,y)=(7,-7)$。</p>
+        <p><span class="key">【关键步骤】</span>两个未知数只有一个方程，就把 $x$ 当主元、$y$ 当参数；$\Delta=-3(y+7)^2$ 恒非正，只有取 $0$ 才有实解，一个条件同时定出了 $y$ 和 $x$。</p>
+      
+        </div>
+      </div>
+    </article>
+
+    <article class="q" data-type="solve">
+      <div class="q-head"><span class="no">15</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>解方程：$a^2+\left(\frac{a}{a-1}\right)^2=15$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>$a$ 与 $\frac{a}{a-1}$ 之间是平移关系（$\frac{a}{a-1}=1+\frac1{a-1}$），直接平方会炸开。先令 $s=a-1$ 通分，展开后系数首尾相同（$1,2,-13,2,1$）——回文方程的固定做法：除以 $s^2$、令 $w=s+\frac1s$ 降次。</p>
+        <div class="ans">        <p>令 $s=a-1\ne0$（即 $a\ne1$），则 $a=s+1$，两边乘 $s^2$：</p>
+        <p>$$(s+1)^2(s^2+1)=15s^2$$</p>
+        <p>$$\iff s^4+2s^3-13s^2+2s+1=0$$</p>
+        <p>系数首尾对称，除以 $s^2$ 并令 $w=s+\frac1s$：</p>
+        <p>$$(w^2-2)+2w-13=0\iff w^2+2w-15=0$$</p>
+        <p>$$\iff w=3\ \text{或}\ w=-5$$</p>
+        <p>$w=3$：$s=\frac{3\pm\sqrt5}{2}$，$a=\frac{5\pm\sqrt5}{2}$；</p>
+        <p>$w=-5$：$s=\frac{-5\pm\sqrt{21}}{2}$，$a=\frac{-3\pm\sqrt{21}}{2}$。</p>
+        <p><span class="key">【关键步骤】</span>通分后得到的方程首尾系数相同（回文方程），除以 $s^2$ 后 $s^2+\frac1{s^2}$、$s+\frac1s$ 成对出现，用 $w=s+\frac1s$ 一次降到二次；注意 $s\ne0$，每组 $w$ 都要回到 $s$ 解出 $a$。</p>
+      
+        </div>
+      </div>
     </article>
 
     <article class="q" data-type="factor">
-      <div class="q-head"><span class="no">03</span><span class="tag">因式分解</span></div>
+      <div class="q-head"><span class="no">16</span><span class="tag">因式分解</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
       <p>因式分解：$x^4+y^4+(x+y)^4$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>三项都是四次齐次式，相加后每项次数相同，可以先全部展开看系数：$2,4,6,4,2$ 首末对称、中间最大，正是某个完全平方的两倍。由“首尾对称 + 交叉项系数 $3$”反推出 $(x^2+xy+y^2)^2$，再展开回验。</p>
+        <div class="ans">        <p>展开 $(x+y)^4=x^4+4x^3y+6x^2y^2+4xy^3+y^4$，相加得</p>
+        <p>$$2x^4+4x^3y+6x^2y^2+4xy^3+2y^4$$</p>
+        <p>$$=2\left(x^4+2x^3y+3x^2y^2+2xy^3+y^4\right)$$</p>
+        <p>而 $(x^2+xy+y^2)^2=x^4+2x^3y+3x^2y^2+2xy^3+y^4$，故</p>
+        <p>$$x^4+y^4+(x+y)^4=2(x^2+xy+y^2)^2$$</p>
+        <p><span class="key">【关键步骤】</span>先全部展开，系数为 $2,4,6,4,2$：首尾相等、中间项最大，正是 $(x^2+xy+y^2)^2$ 的 $2$ 倍；由“首尾对称 + 交叉项系数 $3$”反推这个完全平方，再展开回验即可。</p>
+      
+        </div>
+      </div>
     </article>
 
     <article class="q" data-type="value">
-      <div class="q-head"><span class="no">04</span><span class="tag">求值</span></div>
-      <p>已知 $x^2+x-1=0$，求 $\dfrac{x^5+5x^2+8}{x^2+x+1}$ 的值。</p>
+      <div class="q-head"><span class="no">17</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>若 $\sqrt{a-1}+\sqrt{2a-3}+\sqrt{3a-5}+\sqrt{4a-7}=5a-6$，<br>则 $3a^2-5a-3=$ ____。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>左边是四个根号、右边是一次式。先算四个被开方数之和，恰为 $10a-16$，而 $5a-6=\frac{(10a-16)+4}{2}$，正是不等式 $\sqrt u\le\frac{u+1}{2}$ 求和后的形状：右边就是上界，成立只能处处取等号，而等号条件 $u=1$ 直接定出 $a$。</p>
+        <div class="ans">        <p>四个被开方数之和为 $(a-1)+(2a-3)+(3a-5)+(4a-7)=10a-16$。</p>
+        <p>对每个根式用均值不等式 $\sqrt u=\sqrt{u\cdot1}\le\frac{u+1}{2}\ (u\ge0)$，求和得</p>
+        <p>$$\text{左边}\le\frac{(10a-16)+4}{2}=5a-6=\text{右边}$$</p>
+        <p>等号成立当且仅当四个被开方数都等于 $1$，即 $a-1=2a-3=3a-5=4a-7=1$，解得 $a=2$。</p>
+        <p>所以 $3a^2-5a-3=12-10-3=-1$。</p>
+        <p><span class="key">【关键步骤】</span>右边 $5a-6$ 正好等于“被开方数之和加项数”的一半，说明它就是不等式的上界；方程要成立只能取等号，而等号条件 $u=1$ 直接把 $a$ 定住。</p>
+      
+        </div>
+      </div>
     </article>
 
     <article class="q" data-type="value">
-      <div class="q-head"><span class="no">05</span><span class="tag">求值</span></div>
-      <p>已知 $a+b=1$，$ab=-2$，求 $a^7+b^7$。</p>
-    </article>
-
-    <article class="q" data-type="value">
-      <div class="q-head"><span class="no">06</span><span class="tag">求值</span></div>
-      <p>${\sqrt{x^2+9x+1}+\sqrt{x^2-7x+1}=2\sqrt{2x}}$，<br>求 $\frac{1}{x^2}+x^2=\underline{\hspace{1.2cm}}$。</p>
-    </article>
-
-    <article class="q" data-type="value">
-      <div class="q-head"><span class="no">07</span><span class="tag">求值</span></div>
-      <p>已知 $3^m+3^n=28$，$m+n=3$，求 $mn=\underline{\hspace{1.2cm}}$。</p>
+      <div class="q-head"><span class="no">18</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>已知 $(a^2+4)(b^2+1)=5(2ab-1)$，<br>求 $b\left(a+\frac{1}{a}\right)$ 的值。</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>要算的 $b\left(a+\frac1a\right)$ 同时含 $a,b$，说明 $a,b$ 被条件约束得很死。把条件按 $a$ 整理成二次方程，实解要求判别式非负；而 $\Delta=-4(2b^2-3)^2$ 天然 $\le0$，只能取 $0$，于是 $b^2$ 与 $a=2b$ 一并得到。</p>
+        <div class="ans">        <p>展开整理，按 $a$ 的降幂排列：</p>
+        <p>$$(b^2+1)a^2-10ba+(4b^2+9)=0$$</p>
+        <p>判别式</p>
+        <p>$$\Delta=100b^2-4(b^2+1)(4b^2+9)=-4(2b^2-3)^2\le0$$</p>
+        <p>有实解必须 $\Delta=0$，即 $b^2=\frac32$。</p>
+        <p>此时由韦达定理 $a=\frac{10b}{2(b^2+1)}=2b$。</p>
+        <p>所以 $b\left(a+\frac1a\right)=2b^2+\frac12=\frac72$。</p>
+        <p><span class="key">【关键步骤】</span>把等式看成 $a$ 的二次方程，判别式是 $-4(2b^2-3)^2$，只能为 $0$：既定出 $b^2=\frac32$，又使两根相等得 $a=2b$，一次性得到所求式。</p>
+      
+        </div>
+      </div>
     </article>
 
     <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">08</span><span class="tag">解方程</span></div>
-      <p>解方程：$(x+1)(x+2)(x+3)=336$</p>
+      <div class="q-head"><span class="no">19</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>解方程：$(x+8)^{2025}+x^{2025}+2x+8=0$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>$2025$ 次不可能展开，唯一的抓手是“两个底数相差常数 $8$”：取中点 $u=x+4$ 后变成 $(u+4)^n$ 与 $(u-4)^n$。奇次幂下偶次项相消，得到奇函数；奇函数且系数全正 $\Rightarrow$ 严格递增 $\Rightarrow$ 零点唯一，试出 $u=0$ 即可。</p>
+        <div class="ans">        <p>两项底数相差 $8$，取中点 $u=x+4$：$x=u-4,\ x+8=u+4$，方程化为</p>
+        <p>$$(u+4)^{2025}+(u-4)^{2025}+2u=0$$</p>
+        <p>$2025$ 为奇数，展开时 $u$ 的偶次项系数互为相反数而抵消，只剩 $u$ 的奇次项且系数全为正，因此</p>
+        <p>$$g(u)=(u+4)^{2025}+(u-4)^{2025}+2u$$</p>
+        <p>是 $\mathbb{R}$ 上的严格增函数，方程至多一个实根；而 $u=0$ 显然满足，故 $x=-4$。</p>
+        <p><span class="key">【关键步骤】</span>奇次幂下 $(u+4)^n+(u-4)^n$ 是奇函数（偶次项抵消）；奇函数且严格递增 ⇒ 零点唯一，试出 $u=0$ 就锁定了全部解，无需展开高次式。</p>
+      
+        </div>
+      </div>
     </article>
 
     <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">09</span><span class="tag">解方程</span></div>
-      <p>已知 $x^5+(6-x)^5=1056$，求 $x=\text{?}$</p>
+      <div class="q-head"><span class="no">20</span><span class="tag">解方程</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>解方程：$\frac{11x-6}{6x-11}=x^4$</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>去分母后系数首尾相同（$6,-11,\dots,-11,6$），是倒数方程：$x$ 与 $\frac1x$ 同为根。固定解法是除以 $x^2$、令 $t=x+\frac1x$；先试出 $x=-1$ 把五次降为四次，剩下的四次恰好也回文，正好套用同一手法。</p>
+        <div class="ans">        <p>$x\ne\frac{11}{6}$，去分母得</p>
+        <p>$$6x^5-11x^4-11x+6=0$$</p>
+        <p>试根 $x=-1$：$-6-11+11+6=0$，分解得</p>
+        <p>$$6x^5-11x^4-11x+6$$</p>
+        <p>$$=(x+1)\left(6x^4-17x^3+17x^2-17x+6\right)$$</p>
+        <p>括号内首尾系数相同，除以 $x^2$ 并令 $t=x+\frac1x$：</p>
+        <p>$$6(t^2-2)-17t+17=0\iff 6t^2-17t+5=0$$</p>
+        <p>$$\iff t=\frac52\quad\text{或}\quad t=\frac13$$</p>
+        <p>$t=\frac52$：$2x^2-5x+2=0$，$x=2$ 或 $\frac12$；$t=\frac13$：$3x^2-x+3=0$，$\Delta=1-36&lt;0$ 无实根。</p>
+        <p>所以 $x\in\left\{-1,\ \frac12,\ 2\right\}$（验证：$x=2$ 时左边 $=16=2^4$）。</p>
+        <p><span class="key">【关键步骤】</span>$6x^5-11x^4-11x+6$ 首尾系数相同，是“倒数方程”：除以 $x^2$ 后 $x^2+\frac1{x^2}$ 与 $x+\frac1x$ 成对出现，用 $t=x+\frac1x$ 把四次降成二次；先试出 $x=-1$ 只是为了让剩余部分也具备这个对称性。</p>
+      
+        </div>
+      </div>
     </article>
 
-    <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">10</span><span class="tag">解方程</span></div>
-      <p>若 $6^x+9^x=2^{2x+1}$，求 $x$。</p>
+    <article class="q" data-type="value">
+      <div class="q-head"><span class="no">21</span><span class="tag">求值</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
+      <p>计算 $1+\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\frac{1}{5}+\frac{1}{6}+\frac{1}{7}+\frac{1}{8}+\frac{1}{9}$，<br>结果的小数点后第 2026 位是数字几？</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>判断“小数会不会结束”要看合并后的分母（约分后只含质因子 $2,5$ 才有限），不能只看单项：$\frac13$ 与 $\frac16$ 各自都是循环小数，但 $\frac13+\frac16=\frac12$ 是有限小数，应当和 $1,\frac12,\frac14,\frac15,\frac18$ 一起扣掉。扣完只剩 $\frac17+\frac19$，分母 $63\mid999999$，于是小数从一开始就是纯循环，节长 $6$。</p>
+        <div class="ans">
+        <p>先把所有“小数会结束”的项合并算掉（含 $\frac13+\frac16=\frac12$）：</p>
+        <p>$$1+\frac12+\frac14+\frac15+\frac18+\left(\frac13+\frac16\right)=\frac{103}{40}=2.575$$</p>
+        <p>它只到第 $3$ 位，之后全是 $0$，不会影响更远的位数。</p>
+        <p>剩下的只有两项：</p>
+        <p>$$\frac17+\frac19=\frac{9+7}{63}=\frac{16}{63}$$</p>
+        <p>由 $63\times15873=999999$、$16\times15873=253968$：</p>
+        <p>$$\frac{16}{63}=\frac{253968}{999999}=0.\overline{253968}$$</p>
+        <p>纯循环，节长 $6$，小数第 $1$ 位就在节内。</p>
+        <p>$2.575$ 从第 $4$ 位起全为 $0$，且 $0.575+0.253\ldots=0.828\ldots$ 在第 $3$ 位不进位，所以 $x$ 从第 $4$ 位起的小数与 $\frac{16}{63}$ 完全相同。</p>
+        <p>第 $2026$ 位（$>3$）直接取 $\frac{16}{63}$ 的第 $2026$ 位：$2026=6\times337+4$，是循环节第 $4$ 位，即 $\boxed{9}$。</p>
+        <p><span class="key">【关键步骤】</span>“会不会结束”按合并后的分母判：$\frac13+\frac16=\frac12$ 也要扣掉，这样只剩 $\frac17+\frac19=\frac{16}{63}$，分母与 $10$ 互质 $\Rightarrow$ 从小数第 $1$ 位就纯循环，$63\mid999999$ 给出节长 $6$ 和循环节 $253968$，第 $2026$ 位只是对 $6$ 取余。</p>
+        </div>
+      </div>
     </article>
 
     <article class="q" data-type="proof">
-      <div class="q-head"><span class="no">11</span><span class="tag">证明</span></div>
+      <div class="q-head"><span class="no">22</span><span class="tag">证明</span>
+        <button class="sol-btn" type="button" aria-expanded="false">解答</button>
+      </div>
       <p>证明：对任意正整数 $n$，$2^n+3^n$ 都不是完全平方数。</p>
-    </article>
-
-    <article class="q" data-type="factor">
-      <div class="q-head"><span class="no">12</span><span class="tag">因式分解</span></div>
-      <p>分解因式：$x^4+5x^2+9$</p>
-    </article>
-
-    <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">13</span><span class="tag">解方程</span></div>
-      <p>解方程：$9^{\sin^2 x}+9^{\cos^2 x}=10$</p>
-    </article>
-
-    <article class="q" data-type="value">
-      <div class="q-head"><span class="no">14</span><span class="tag">求值</span></div>
-      <p>已知 $x^3-4x^2+8x-8=0$，求 $x^3$。</p>
-    </article>
-
-    <article class="q" data-type="value">
-      <div class="q-head"><span class="no">15</span><span class="tag">求值</span></div>
-      <p>若 $5\sqrt[3]{m}-14\sqrt[4]{m}=27$，则 $\sqrt[6]{m}=\underline{\hspace{1.2cm}}$。</p>
-    </article>
-
-    <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">16</span><span class="tag">解方程</span></div>
-      <p>解方程：$\dfrac{m^8}{9}+\dfrac{m^4}{9}+\dfrac{m^2}{9}=\dfrac{1}{3}$</p>
-    </article>
-
-    <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">17</span><span class="tag">解方程</span></div>
-      <p>解方程：$a^2+\left(\dfrac{a}{a-1}\right)^2=15$</p>
-    </article>
-
-    <article class="q" data-type="value">
-      <div class="q-head"><span class="no">18</span><span class="tag">求值</span></div>
-      <p>已知 $(a^2+4)(b^2+1)=5(2ab-1)$，<br>求 $b\left(a+\dfrac{1}{a}\right)$ 的值。</p>
-    </article>
-
-    <article class="q" data-type="value">
-      <div class="q-head"><span class="no">19</span><span class="tag">求值</span></div>
-      <p>若 $\sqrt{a-1}+\sqrt{2a-3}$ $+\sqrt{3a-5}+\sqrt{4a-7}$ $=5a-6$，<br>则 $3a^2-5a-3=$ ____。</p>
-    </article>
-
-    <article class="q" data-type="solve">
-      <div class="q-head"><span class="no">20</span><span class="tag">解方程</span></div>
-      <p>解方程：$(x+y)^2=(x-7)(y+7)$</p>
-    </article>
-
-    <article class="q" data-type="value">
-      <div class="q-head"><span class="no">21</span><span class="tag">求值</span></div>
-      <p>已知 $x^2-3x+1=0$，<br>求 $x^3-2x+\dfrac{2}{x^2}$ 的值。</p>
-    </article>
-
-    <article class="q" data-type="value">
-      <div class="q-head"><span class="no">22</span><span class="tag">求值</span></div>
-      <p>计算 $1+\frac{1}{2}+\frac{1}{3}+\frac{1}{4}+\frac{1}{5}+\frac{1}{6}+\frac{1}{7}+\frac{1}{8}+\frac{1}{9}$，<br>结果的小数点后第 2026 位是数字几？</p>
+      <div class="sol" hidden>
+        <p class="ana"><b>分析</b>要证“不是完全平方数”，最自然的是模运算：平方数在每个模下只能取很少的值。先分奇偶——奇数时模 $3$ 一步否掉；偶数时把 $2^n+3^n$ 写成 $4^k+9^k$，需要找一个让它恒为非剩余的模，模 $13$ 可把 $k$ 逼成奇数，再用模 $5$ 收口。</p>
+        <div class="ans">        <p><b>（1）$n$ 为奇数。</b>模 $3$：$2^n\equiv2,\ 3^n\equiv0$，故 $2^n+3^n\equiv2\pmod3$。而平方数模 $3$ 只能是 $0,1$，矛盾。</p>
+        <p><b>（2）$n$ 为偶数。</b>设 $n=2k$，则 $2^n+3^n=4^k+9^k$。模 $13$ 逐一计算（周期为 $6$）：</p>
+        <p>$$\begin{array}{c|cccccc}k\bmod6&0&1&2&3&4&5\\ \hline 4^k+9^k&2&0&6&0&5&0\end{array}$$</p>
+        <p>平方数模 $13$ 只能是 $0,1,3,4,9,10,12$，故只可能 $k\equiv1,3,5\pmod6$，即 $k$ 为奇数，$n\equiv2\pmod4$。</p>
+        <p>再模 $5$：$n\equiv2\pmod4$ 时 $2^n\equiv4,\ 3^n\equiv4$，故 $2^n+3^n\equiv8\equiv3\pmod5$；而平方数模 $5$ 只能是 $0,1,4$，矛盾。</p>
+        <p>综上，对任意正整数 $n$，$2^n+3^n$ 都不是完全平方数。</p>
+        <p><span class="key">【关键步骤】</span>奇偶分情形后用“平方剩余”筛选：奇数用模 $3$ 一步否掉；偶数先用模 $13$ 把 $k$ 逼成奇数（$n\equiv2\pmod4$），再用模 $5$ 收口。选模的依据是底数 $2,3$ 在这些模下的周期都很短。</p>
+      
+        </div>
+      </div>
     </article>
 
     <p class="empty" id="empty">该分类下暂无题目</p>
@@ -279,6 +614,16 @@
       });
       empty.style.display = shown ? 'none' : 'block';
     });
+  });
+
+  document.getElementById('list').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.sol-btn') : null;
+    if (!btn) return;
+    var sol = btn.closest('.q').querySelector('.sol');
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    btn.textContent = open ? '解答' : '收起';
+    sol.hidden = open;
   });
 })();
 </script>

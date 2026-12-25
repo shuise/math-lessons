@@ -578,6 +578,9 @@ section.sec.c-sum { border-left: 6px solid var(--accent, #3949ab); }
 .q-key { color: #c62828; }
 .eq { margin: 12px 0; overflow-x: auto; overflow-y: hidden; }
 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.fig { margin: 14px 0 2px; text-align: center; }
+.fig > svg { width: 100%; max-width: 400px; height: auto; }
+.fig figcaption { margin-top: 2px; color: #888; font-size: 0.82em; }
 
 /* ============================================================
    6. 移动端适配（≤720px）

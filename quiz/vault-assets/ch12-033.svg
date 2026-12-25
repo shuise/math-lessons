@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="340" viewBox="0 0 340 340" role="img">
+<style>text{font-family:"Times New Roman","Songti SC",serif;fill:#1b1b1b}.lbl{font-style:italic}.cap{font-size:12px;fill:#555}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/></marker></defs>
+<text x="332.0" y="20" font-size="12" fill="#777">转盘示意图：三个扇形的圆心角分别为 120°、130°、110°</text>
+<rect x="0" y="0" width="340" height="340" fill="#ffffff"/>
+<polygon points="170.0,170.0 170.0,74.0 176.7,74.2 183.4,74.9 190.0,76.1 196.5,77.7 202.8,79.8 209.0,82.3 215.1,85.2 220.9,88.6 226.4,92.3 231.7,96.5 236.7,100.9 241.3,105.8 245.6,110.9 249.6,116.3 253.1,122.0 256.3,127.9 259.0,134.0 261.3,140.3 263.1,146.8 264.5,153.3 265.5,160.0 265.9,166.6 265.9,173.4 265.5,180.0 264.5,186.7 263.1,193.2 261.3,199.7 259.0,206.0 256.3,212.1 253.1,218.0" stroke="#2c3e50" stroke-width="1.2" fill="#fdecea" stroke-linejoin="round"/>
+<text x="218.5" y="142.4" font-size="13" fill="#1b1b1b" text-anchor="start">A(120°)</text>
+<polygon points="170.0,170.0 253.1,218.0 249.3,224.1 245.0,230.0 240.2,235.5 235.1,240.6 229.5,245.3 223.7,249.6 217.5,253.4 211.1,256.8 204.4,259.6 197.5,262.0 190.5,263.8 183.4,265.1 176.1,265.8 168.9,266.0 161.6,265.6 154.4,264.7 147.3,263.3 140.3,261.3 133.5,258.8 126.9,255.8 120.6,252.3 114.5,248.3 108.7,243.9 103.3,239.1 98.3,233.8 93.7,228.2 89.5,222.3 85.8,216.1 82.5,209.6 79.8,202.8" stroke="#2c3e50" stroke-width="1.2" fill="#e8f4ea" stroke-linejoin="round"/>
+<text x="156.3" y="240.0" font-size="13" fill="#1b1b1b" text-anchor="start">B(130°)</text>
+<polygon points="170.0,170.0 79.8,202.8 77.9,197.0 76.3,191.1 75.2,185.0 74.4,178.9 74.0,172.8 74.1,166.6 74.5,160.5 75.3,154.4 76.5,148.4 78.0,142.5 80.0,136.6 82.3,131.0 85.0,125.4 88.0,120.1 91.4,114.9 95.0,110.0 99.0,105.3 103.3,100.9 107.9,96.8 112.7,93.0 117.7,89.5 123.0,86.3 128.4,83.5 134.0,81.0 139.8,78.9 145.7,77.1 151.7,75.8 157.7,74.8 163.9,74.2 170.0,74.0" stroke="#2c3e50" stroke-width="1.2" fill="#e8eef8" stroke-linejoin="round"/>
+<text x="100.5" y="137.6" font-size="13" fill="#1b1b1b" text-anchor="start">C(110°)</text>
+<circle cx="170.0" cy="170.0" r="96.00" stroke="#2c3e50" stroke-width="1.5" fill="none"/>
+<circle cx="170.0" cy="170.0" r="2.6" fill="#c0392b"/>
+<text x="154.0" y="185.0" class="lbl" font-size="14">O</text>
+<line x1="170.0" y1="170.0" x2="170.0" y2="59.6" stroke="#c0392b" stroke-width="1.4" marker-end="url(#arrow)"/>
+<text x="156.0" y="51.6" font-size="12" fill="#c0392b" text-anchor="start">指针</text>
+
+</svg>
