@@ -20,8 +20,14 @@
         生物知识卡片
       </div>
     </header>
-    <p class="sub">高中生物必修1《分子与细胞》 · 191 个知识点</p>
+    <label class="scope">复习范围<select id="scope"><option value="">全部模块</option></select></label>
+    <p class="sub" id="inventory"></p>
 
+    <details class="figure-index">
+      <summary id="figureCount">图解索引</summary>
+      <div id="figureMenu" class="figure-tabs"></div>
+      <div id="preview" class="bio-figure" aria-live="polite"></div>
+    </details>
     <div class="search">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
@@ -33,7 +39,7 @@
     <div class="chips" id="chips"></div>
 
     <section class="card card-enter" id="card">
-      <h2 id="title"></h2>
+      <small id="topic"></small><h2 id="title"></h2>
       <p class="text" id="text"></p>
       <div class="card-detail" id="detail"></div>
       <div class="card-actions two">
@@ -51,6 +57,7 @@
   <script src="assets/notes.js"></script>
   <script src="assets/questions.js"></script>
   <script src="assets/app.js"></script>
+  <script src="assets/diagrams.js"></script>
   <script src="assets/home.js"></script>
 </body>
 </html>

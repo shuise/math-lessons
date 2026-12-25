@@ -682,3 +682,23 @@ button.ghost { background: transparent; }
   .card-actions { gap: 7px; }
   button { font-size: 13px; }
 }
+
+.scope { display:flex; align-items:center; gap:12px; margin:16px 0 8px; font-size:14px; }
+.scope select { flex:1; min-width:0; color:var(--accent-deep); background:white; padding:10px; border:1px solid var(--line); border-radius:10px; font-size:15px; }
+#topic { color:var(--accent); display:block; margin-bottom:6px; }
+.analysis p { margin:8px 0 0; line-height:1.75; }
+.question, .card, .analysis, .opt { overflow-wrap:anywhere; }
+.hits { max-height:48vh; overflow:auto; }
+.bio-figure { border:1px solid var(--line); border-radius:14px; padding:10px; margin:8px -6px 16px; }
+.figure-tabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px; }
+.figure-tabs button { flex:1 0 auto; border:1px solid var(--line); background:white; color:var(--accent); font:inherit; font-size:13px; padding:8px 6px; border-radius:9px; cursor:pointer; }
+.figure-tabs button[aria-pressed="true"] { background:var(--accent); color:white; }
+.bio-figure figure { margin:0; }
+.bio-figure h5 { margin:2px 0 8px; font-size:15px; color:var(--accent-deep); }
+.figure-tabs + .figure-view h5 { display:none; }
+.bio-figure figcaption { font-size:14px; color:var(--ink-soft); line-height:1.75; }
+.bio-figure svg { font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+.figure-index { margin: 12px 0; color: #11665b; }
+.figure-index summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+#figureMenu { max-height: 11rem; overflow-y: auto; flex-wrap: wrap; padding: 4px; }
+#preview:empty { display: none; }

@@ -33,37 +33,36 @@
 
   /* ---------- 抽题：优先已掌握卡片对应的知识点 ---------- */
   function pickQuestions() {
-    var mastered = app.masteredKpt();
+    var scope = app.scope();
+    var pool = QUESTIONS.filter(function (q) { return !scope || q.module === scope; });
+    var known = app.masteredMap();
     var last = [];
-    try { last = JSON.parse(sessionStorage.getItem('bio-test-last-v1') || '[]'); } catch (e) {}
-    var masteredCount = Object.keys(mastered).length;
-
-    var hit = QUESTIONS.filter(function (q) { return mastered[q.kpt]; });
-    var rest = QUESTIONS.filter(function (q) { return !mastered[q.kpt]; });
-
-    function fresh(pool) {
-      var f = pool.filter(function (q) { return last.indexOf(q.id) < 0; });
-      return f.length >= 1 ? f : pool;
-    }
-
-    var chosen = shuffle(fresh(hit)).slice(0, COUNT);
-    if (chosen.length < COUNT) {
-      var need = COUNT - chosen.length;
-      var used = {};
-      chosen.forEach(function (q) { used[q.id] = true; });
-      var fill = shuffle(fresh(rest)).filter(function (q) { return !used[q.id]; }).slice(0, need);
-      chosen = chosen.concat(fill);
-    }
-    if (chosen.length < COUNT) {
-      chosen = shuffle(QUESTIONS).slice(0, COUNT);
-    }
-
-    elOrigin.textContent = masteredCount
-      ? '依据已掌握卡片抽题（' + masteredCount + ' 个知识点）· 每次刷新换一批'
-      : '还没有已掌握卡片，本次随机抽题 · 每次刷新换一批';
-
+    try { last = JSON.parse(sessionStorage.getItem('bio-test-last-v2') || '[]'); } catch (e) {}
+    if (!Array.isArray(last)) last = [];
+    function hit(q) { return q.cards.some(function (id) { return known[id]; }); }
+    var chosen = [], used = new Set(), statements = new Set();
+    var ordered = shuffle(pool).sort(function (a, b) {
+      return Number(hit(b)) - Number(hit(a));
+    });
+    // 先选未做过且不重复使用同一判断的题，小模块题量不足时再放宽。
+    [0, 1, 2].forEach(function (pass) {
+      ordered.some(function (q) {
+        if (chosen.length === COUNT) return true;
+        if (chosen.indexOf(q) >= 0 || (pass < 2 && last.indexOf(q.id) >= 0)) return false;
+        if (q.variant && used.has(q.variant)) return false;
+        if (q.kind === '辨析' && !pass && q.options.some(function (o) { return statements.has(o); })) return false;
+        chosen.push(q);
+        if (q.variant) used.add(q.variant);
+        if (q.kind === '辨析') q.options.forEach(function (o) { statements.add(o); });
+        return false;
+      });
+    });
+    chosen = shuffle(chosen);
+    var matched = chosen.filter(hit).length;
+    elOrigin.textContent = (scope || '全部模块') + ' · ' +
+      (matched ? matched + ' 题涉及已掌握卡片' : '随机抽题');
     try {
-      sessionStorage.setItem('bio-test-last-v1', JSON.stringify(chosen.map(function (q) { return q.id; })));
+      sessionStorage.setItem('bio-test-last-v2', JSON.stringify(chosen.map(function (q) { return q.id; })));
     } catch (e) {}
     return chosen;
   }
@@ -95,6 +94,7 @@
   elQuestions.addEventListener('click', function (e) {
     var btn = e.target.closest('.opt');
     if (!btn || submitted) return;
+    if (Date.now() - startAt >= TIME_LIMIT * 1000) { tick(); return; }
     var qi = +btn.getAttribute('data-q');
     var oi = +btn.getAttribute('data-o');
     var q = exam[qi];
@@ -123,7 +123,7 @@
   }
 
   function tick() {
-    remaining -= 1;
+    remaining = Math.max(0, TIME_LIMIT - Math.floor((Date.now() - startAt) / 1000));
     elTimer.textContent = fmt(Math.max(remaining, 0));
     elTimer.classList.toggle('urgent', remaining <= 120);
     if (remaining <= 0) {
@@ -173,7 +173,9 @@
 
       var analysis = card.querySelector('.analysis');
       analysis.hidden = false;
-      analysis.innerHTML = '<b>解析：</b>' + app.esc(q.explain);
+      analysis.innerHTML = '<b>答案与解析</b>' + q.explain.split('\n').map(function (line) {
+        return '<p>' + app.esc(line) + '</p>';
+      }).join('');
     });
 
     var score = correct * 4;
