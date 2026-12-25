@@ -156,24 +156,32 @@
     var lastSet = {};
     last.forEach(function (id) { lastSet[id] = true; });
 
-    var sequence = []
-      .concat(shuffle(exact.slice()))
-      .concat(shuffle(same.slice()))
-      .concat(shuffle(rest.slice()));
-    var fresh = sequence.filter(function (q) { return !lastSet[q.id]; });
-    var ordered = fresh.length >= 20 ? fresh : sequence;
-
+    // 优先保留本页内容，每个范围内先选上次未出现的题。
     var picked = [];
-    var seen = {};
-    ordered.forEach(function (q) {
-      if (picked.length >= 20 || seen[q.id]) return;
-      seen[q.id] = true;
-      picked.push(q);
-    });
+    var seen = new Set();
+    function add(pool) {
+      var shuffled = shuffle(pool.slice());
+      [false, true].forEach(function (repeat) {
+        shuffled.some(function (q) {
+          if (picked.length >= 20) return true;
+          if (!!lastSet[q.id] !== repeat) return false;
+          var stem = q.stem.replace(/<[^>]*>/g, '').trim();
+          if (!seen.has(stem)) {
+            seen.add(stem);
+            picked.push(q);
+          }
+          return false;
+        });
+      });
+    }
+    add(exact);
+    var exactCount = picked.length;
+    add(same);
+    add(rest);
 
     lastMap[src] = picked.map(function (q) { return q.id; });
     saveLast(lastMap);
-    return { items: picked, exactCount: exact.length };
+    return { items: picked, exactCount: exactCount };
   }
 
   /* ---------- 题目卡片 ---------- */
@@ -360,7 +368,7 @@
       var supplement = ITEMS.length - picked.exactCount;
       var note = picked.exactCount >= ITEMS.length
         ? '全部来自本页知识点。'
-        : '本页直接相关 ' + picked.exactCount + ' 题，另从同知识点补充 ' +
+        : '本页直接相关 ' + picked.exactCount + ' 题，另从题库补充 ' +
           supplement + ' 题。';
       sub.innerHTML = '来源：<b>' + esc(title || src) + '</b> · 共 ' + ITEMS.length +
         ' 题 · 单选点选即判分，多选点「提交」后判分 · 每次刷新重新抽题。<br>' + note;

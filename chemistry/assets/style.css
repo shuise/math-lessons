@@ -1870,3 +1870,13 @@ body.home { padding-bottom: 100px; }
 @media (max-width: 620px) {
   body.home { padding-bottom: 100px; }
 }
+
+.more-cmp summary { cursor:pointer; padding: .75rem 0; }
+.more-cmp div { display:flex; flex-wrap:wrap; gap:.65rem 1rem; }
+.more-cmp a { overflow-wrap:anywhere; }
+.related-rx { padding: 10px 14px; border-top: 1px solid var(--line); }
+.related-rx h3 { margin: .4rem 0; font-size: 15px; }
+.related-rx li { padding: .32rem 0; overflow-wrap: anywhere; }
+.related-rx a { color: var(--accent); text-underline-offset: .2em; }
+.eq summary[id] { scroll-margin-top: 6rem; }
+.eq summary:target { outline: 2px solid var(--copper); outline-offset: 3px; border-radius: 5px; }
