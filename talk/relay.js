@@ -5,7 +5,7 @@
     const abort = new AbortController();
     const timer = setTimeout(()=>abort.abort(),data.op==='poll'?20000:15000);
     try {
-      const response=await fetch('/api/talk',{method:'POST',headers:{'Content-Type':'application/json'},
+      const response=await fetch('http://127.0.0.1:8645/api/talk',{method:'POST',headers:{'Content-Type':'application/json'},
         signal:abort.signal,body:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error'});
       const result=await response.json().catch(()=>null);
       if (!response.ok || !result) throw Object.assign(Error('Relay '+response.status),{
