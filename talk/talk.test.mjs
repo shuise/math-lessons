@@ -9,7 +9,7 @@ import {webcrypto} from 'node:crypto';
 
 const file=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const script=file('group.html').split('<script>').pop().split('</script>')[0]
-  .replace('  boot();','  window.chat = {state, enterChat, inviteAI, sendImage, sendText, sendOut, destroyPeer, sanitizeMsg, inviteLink, bindHost, onMemberConn, openInvite, uid}; boot();');
+  .replace('  boot();','  window.chat = {state, appendMessage, enterChat, inviteAI, sendImage, sendText, sendOut, destroyPeer, sanitizeMsg, inviteLink, bindHost, onMemberConn, openInvite, uid}; boot();');
 const code='ABC2345678';
 function request(body) {
   return new Promise((resolve,reject)=>{
@@ -31,7 +31,7 @@ function page(ua='Safari',rtc,saved=new Map(),url='https://example.org/talk/grou
   function element(){
     const listeners={};
     return {value:'',style:{},parentElement:{style:{}},classList:{add(){},remove(){},toggle(){},contains(){return false;}},
-      addEventListener(k,f){listeners[k]=f;},click(){return (listeners.click||this.onclick)?.();},
+      addEventListener(k,f){listeners[k]=f;},click(){return (listeners.click||this.onclick)?.call(this);},
       input(){listeners.input?.call(this);},focus(){},pause(){},load(){},children:[],appendChild(el){this.children.push(el);},setAttribute(){},removeAttribute(k){delete this[k];},querySelector:element,
       getContext(){return {fillRect(){}};},toDataURL(type){return 'data:'+type+';base64,test';}};
   }
@@ -41,12 +41,12 @@ function page(ua='Safari',rtc,saved=new Map(),url='https://example.org/talk/grou
     document:{querySelector:get,getElementById:k=>get('#'+k),querySelectorAll:()=>[],createElement:element,
       createTextNode:element,createDocumentFragment:element,addEventListener(){}},
     localStorage:{getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v),removeItem:k=>saved.delete(k)},
-    setInterval:()=>1,setTimeout:()=>1,clearInterval(){},clearTimeout(){},requestAnimationFrame:f=>f(),addEventListener(){},
+    setInterval:(fn,ms)=>{if(ms===3000)ctx.heartbeat=fn;return 1;},setTimeout:()=>1,clearInterval(){},clearTimeout(){},requestAnimationFrame:f=>f(),addEventListener(){},
     RTCPeerConnection:rtc,fetch:async(url,options)=>{
       if(url==='/api/talk'){frames.push(options.body);return request(JSON.parse(options.body));}
       assert.equal(url,'https://api.deepseek.com/chat/completions');
       calls.push(options);
-      return {ok:true,json:async()=>({choices:[{message:{content:'回复成功'}}]})};
+      return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify(ctx.botResults?.shift() || {answer:'回复成功'})}}]})};
     }};
   ctx.window=ctx;
   vm.createContext(ctx);
@@ -332,4 +332,180 @@ test('成员早于群主上线时保留入群重试',async t=>{
   retry();
   await waitFor(()=>member.state.connected);
   assert.equal(member.state.role,'member');
+});
+
+test('成员确认代答方向，讨论提示不进入群消息，重复选择无效',async t=>{
+  const h=page(),m=page();
+  t.after(()=>{m.destroyPeer();h.destroyPeer();});
+  enter(h,true);
+  await waitFor(()=>h.state.connected);
+  enter(m,false);
+  await waitFor(()=>m.state.connected);
+  h.get('#botKeyInput').value='sk-exampleOnly1234';
+  h.get('#saveBot').click();
+  await waitFor(()=>m.state.botEnabled);
+  h.ctx.botResults=[{question:'想强调什么？',options:['成本','公平']},
+    {answer:'可以比较不同家庭的负担。',tip:'试着追问谁承担费用。'}];
+  for(const text of ['我有些担心','这对大家都好吗']){
+    m.get('#msgInput').value=text;
+    m.sendText();
+  }
+  await waitFor(()=>h.state.history.filter(x=>x.kind==='text').length===2);
+  h.get('#msgInput').value='成本呢？';
+  h.sendText();
+  m.inviteAI();
+  const box=m.get('#botNote');
+  await waitFor(()=>box.textContent?.includes('想强调')&&!m.state.botBusy);
+  const prompt=JSON.parse(JSON.parse(h.calls[0].body).messages.at(-1).content);
+  assert.equal(prompt.邀请人,'同学');
+  assert.deepEqual(prompt.邀请人最近发言,['我有些担心','这对大家都好吗']);
+  assert.match(prompt.新增群聊,/群主：成本/);
+  assert.ok(!h.state.history.some(x=>x.kind==='bot'));
+  const pick=box.children.at(-1).children[1];
+  pick.click();pick.click();
+  await waitFor(()=>box.textContent?.includes('谁承担'));
+  assert.equal(h.calls.length,2);
+  assert.match(JSON.parse(h.calls[1].body).messages.at(-1).content,/公平/);
+  assert.match(m.state.history.find(x=>x.kind==='bot').text,/应「同学」邀请代答/);
+  assert.doesNotMatch(JSON.stringify(h.state.history),/谁承担|想强调/);
+  assert.ok(!h.get('#botNote').textContent);
+});
+
+test('群主用 @ 邀请，确认时保持原话题，新消息留给下一轮',async t=>{
+  const h=page();
+  t.after(()=>h.destroyPeer());
+  enter(h,true);
+  await waitFor(()=>h.state.connected);
+  h.state.bot.key='sk-exampleOnly1234';
+  h.ctx.botResults=[{question:'想解释哪一点？',options:['现象','原理']},{answer:'从分子运动解释。'}];
+  h.get('#msgInput').value='@茶博士 帮我解释蒸发';
+  h.sendText();
+  await waitFor(()=>h.state.botChoice&&!h.state.botBusy);
+  h.get('#msgInput').value='换个话题聊月球';
+  h.sendText();
+  await h.get('#botNote').children.at(-1).children[1].click();
+  assert.doesNotMatch(h.calls[1].body,/月球/);
+  assert.match(h.state.history.at(-1).text,/应「群主」邀请代答/);
+  h.state.lastAI=0;
+  await h.inviteAI();
+  assert.match(JSON.parse(h.calls[2].body).messages.at(-1).content,/新增群聊.*月球/);
+});
+
+test('本机密钥跨群回填，留空不自动启用，更新和清除后刷新生效',async t=>{
+  const saved=new Map(),fresh=()=>page('Safari',undefined,saved,'https://example.org/talk/group.html');
+  const h=fresh(),key='sk-exampleOnly1234';
+  h.get('#nameInput').value='小林';
+  h.get('#createKey').value=key;
+  h.get('#createGroup').click();
+  await waitFor(()=>h.state.connected);
+  h.destroyPeer();
+  await pause();
+  const home=fresh();
+  home.ctx.confirm=()=>true;
+  home.get('#dropMyGroup').click();
+  assert.equal(home.get('#createKey').value,key);
+  const next=fresh();
+  assert.equal(next.get('#createKey').value,key);
+  next.get('#createKey').value='';
+  next.get('#createKey').input();
+  next.get('#createGroup').click();
+  t.after(()=>next.destroyPeer());
+  await waitFor(()=>next.state.connected);
+  assert.equal(next.state.bot.key,'');
+  next.get('#menuBot').click();
+  assert.equal(next.get('#botKeyInput').value,key);
+  next.get('#botKeyInput').value='sk-newExample1234';
+  next.get('#saveBot').click();
+  assert.equal(JSON.parse(saved.get('talk.deepseekKey')),'sk-newExample1234');
+  next.get('#clearBot').click();
+  assert.ok(![...saved.values()].join('').includes('sk-'));
+  next.get('#menuBot').click();
+  assert.equal(next.get('#botKeyInput').value,'');
+  assert.ok(!next.frames.join('').includes('sk-'));
+});
+
+test('长消息缓动跟随，连发保留起点，返回阅读后暂停直到点击最新',()=>{
+  const p=page(), list=p.get('#msgList'), jump=p.get('#readingJump'), frames=[];
+  p.ctx.requestAnimationFrame=f=>frames.push(f);
+  const tick=ms=>frames.splice(0).forEach(f=>f(ms));
+  Object.assign(list,{scrollTop:300,clientHeight:400,scrollHeight:700,
+    firstElementChild:{offsetTop:260,offsetHeight:100},
+    appendChild(){this.scrollHeight+=500;}});
+  const add=()=>p.appendMessage({id:p.uid(),kind:'text',text:'长消息',name:'小林',ts:Date.now()});
+  add();
+  assert.equal(jump.hidden,false);
+  assert.match(jump.textContent,/上次阅读/);
+  tick(0);tick(400);
+  assert.ok(list.scrollTop>300 && list.scrollTop<800);
+  add();tick(450);tick(1600);
+  assert.equal(list.scrollTop,1300);
+  jump.click();tick(1650);tick(2800);
+  assert.equal(list.scrollTop,300);
+  add();tick(2900);tick(4000);
+  assert.equal(list.scrollTop,300);
+  assert.match(jump.textContent,/最新消息/);
+  jump.click();tick(4100);tick(5300);
+  assert.equal(list.scrollTop,1800);
+  assert.equal(jump.hidden,true);
+});
+
+test('心跳修复漏收的启用通知和忙碌状态，陈旧状态不拦截成员邀请',async t=>{
+  const h=page(),m=page();
+  t.after(()=>{m.destroyPeer();h.destroyPeer();});
+  enter(h,true);
+  await waitFor(()=>h.state.connected);
+  enter(m,false);
+  await waitFor(()=>m.state.connected);
+  m.inviteAI();
+  await waitFor(()=>m.get('#botNote').textContent?.includes('尚未启用'));
+  h.get('#botKeyInput').value='sk-exampleOnly1234';
+  h.get('#botModel').value='deepseek-flash';
+  h.get('#saveBot').click();
+  await waitFor(()=>m.state.botEnabled);
+  m.state.botEnabled=false;
+  m.state.botBusy=true;
+  h.ctx.heartbeat();
+  await waitFor(()=>m.state.botEnabled&&!m.state.botBusy);
+  m.get('#msgInput').value='这个结论怎么验证？';
+  m.sendText();
+  await waitFor(()=>h.state.history.some(x=>x.kind==='text'));
+  m.state.botEnabled=false;
+  m.state.botBusy=true;
+  m.inviteAI();
+  await waitFor(()=>m.state.history.some(x=>x.kind==='bot')&&!m.state.botBusy);
+  assert.equal(m.state.botEnabled,true);
+  assert.equal(h.calls.length,1);
+  assert.equal(m.calls.length,0);
+  assert.doesNotMatch(h.frames.join(''),/sk-exampleOnly1234/);
+});
+
+test('DeepSeek 空白响应只重试一次，鉴权失败只提示邀请人且不重试',async t=>{
+  const h=page(),m=page();
+  t.after(()=>{m.destroyPeer();h.destroyPeer();});
+  enter(h,true);
+  await waitFor(()=>h.state.connected);
+  enter(m,false);
+  await waitFor(()=>m.state.connected);
+  h.state.bot.key='sk-exampleOnly1234';
+  const fetch=h.ctx.fetch;
+  let count=0;
+  h.ctx.fetch=async(url,opts)=>{
+    if(url==='/api/talk')return fetch(url,opts);
+    count++;
+    if(count===1)return {ok:true,json:async()=>({choices:[{message:{content:'  '}}]})};
+    if(count===2)return fetch(url,opts);
+    return {ok:false,status:401};
+  };
+  m.get('#msgInput').value='请解释原因';
+  m.sendText();
+  m.inviteAI();
+  await waitFor(()=>m.state.history.some(x=>x.kind==='bot'));
+  assert.equal(count,2);
+  h.state.lastAI=0;
+  m.get('#msgInput').value='@茶博士 再解释一下';
+  m.sendText();
+  await waitFor(()=>m.get('#botNote').textContent?.includes('401')&&!m.state.botBusy);
+  assert.equal(count,3);
+  assert.ok(!h.state.history.some(x=>x.text?.includes('DeepSeek 返回')));
+  assert.doesNotMatch(h.frames.join(''),/sk-exampleOnly1234/);
 });
