@@ -19,6 +19,7 @@ import collections
 import hashlib
 import html
 import json
+import os
 import random
 import re
 from datetime import datetime
@@ -2762,7 +2763,10 @@ def render_page(bank, path):
     page = PAGE_HEAD.replace('<div class="stats" id="stats"></div>',
                              f'<div class="stats" id="stats">{stats_html}</div>')
     page += "<script>\n" + script + "\n</script>\n"
-    page += '<script src="../dt.js"></script>\n</body>\n</html>\n'
+    analytics = Path(os.path.relpath(ROOT / "dt.js", path.parent)).as_posix()
+    widget = Path(os.path.relpath(CHEM / "assets/quiz-widget.js", path.parent)).as_posix()
+    page += f'<script src="{html.escape(analytics)}"></script>\n'
+    page += f'<script defer src="{html.escape(widget)}"></script>\n</body>\n</html>\n'
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
     tmp.write_text(page, encoding="utf-8")

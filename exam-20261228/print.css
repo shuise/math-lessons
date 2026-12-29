@@ -35,3 +35,9 @@
   figure label::before { content: "第 14 题 · 函数上限为 "; }
   figure svg { width: 94mm; max-width: 100%; margin: auto; }
 }
+@media print {
+  .note { break-inside: avoid; font-size: 9.5pt; margin: 1mm 0; line-height: 1.45; }
+  .note, .key, .legend { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  details p:has(+ .note) { break-after: avoid; }
+}
+@media print { #q19 .part-three { break-before: page; } }
