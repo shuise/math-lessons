@@ -1,0 +1,37 @@
+@page {
+  size: A4 portrait;
+  margin: 15mm 16mm;
+}
+
+@media print {
+  nav, footer, summary, input, .screen { display: none; }
+  body { background: white; color: #111; font-size: 11pt; line-height: 1.58; }
+  main { width: 100%; margin: 0; }
+  header { padding: 0 0 4mm; }
+  h1 { font-size: 20pt; }
+  h2 { font-size: 17pt; }
+  h3 { font-size: 13pt; margin: 4mm 0 1mm; }
+  h3 span { font-size: 12pt; }
+  small, h3 span, b, i { color: #111; }
+  section { padding: 0; border: none; }
+  section + section { break-before: page; }
+  header, section > small, h2, h3, p:has(> b:only-child) { break-after: avoid; }
+  section > small { display: block; }
+  p { margin: 1.5mm 0; orphans: 2; widows: 2; }
+  article, aside, details, figure {
+    margin: 2.5mm 0;
+    padding: 1mm 3mm;
+    background: none;
+    border: 0;
+    border-left: 1pt solid #888;
+    border-radius: 0;
+    overflow: visible;
+  }
+  article, aside, figure { break-inside: avoid; }
+  #q8 details { break-inside: avoid; }
+  details { display: block; break-inside: auto; }
+  details::details-content { display: block; content-visibility: visible; }
+  figure { text-align: center; font-size: 10pt; }
+  figure label::before { content: "第 14 题 · 函数上限为 "; }
+  figure svg { width: 94mm; max-width: 100%; margin: auto; }
+}
