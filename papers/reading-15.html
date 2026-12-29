@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<title>究竟有多少个质数？ · 好数学</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(28px,6vw,68px) 5vw 5em;max-width:calc(680px + 10vw);color:#1d3233;background:#faf9f4;font:clamp(17px,2vw,18px)/1.95 Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow-wrap:anywhere}
+h1,h2{line-height:1.45}h1{font-size:clamp(30px,5vw,42px);margin:0 0 .25em}h2{font-size:1.36em;margin:1.9em 0 .6em}
+a{color:#08675f;text-underline-offset:4px}a:hover{color:#97441c}
+time,figcaption,footer,small,aside,.video,form{font:15px/1.75 system-ui,sans-serif;color:#48625e}
+time{display:block;margin-bottom:2.2em}figure{text-align:center;margin:1.8em 0}img,svg{display:block;margin:auto;max-width:100%;height:auto}figcaption{max-width:560px;margin:.65em auto 0}
+ul{padding-left:1.35em}li{margin:.55em 0}.eq{text-align:center;font:1.08em/1.9 Georgia,serif;font-variant-numeric:tabular-nums;padding:.35em 0}b{color:#a2431d}sup,sub{line-height:0}footer,aside{border-top:1px solid #bdcbc4;margin-top:2.3em;padding-top:1.3em}input,button{font:inherit;max-width:58%;padding:.45em}button{cursor:pointer}output{display:block;margin-top:1em}.replay{max-width:100%;border:none;padding:0;background:none}.video{text-align:center}math{font-size:1.12em}
+</style></head>
+<body><main><article>
+<h1>究竟有多少个质数？</h1>
+<time datetime="2016-10-11">2016-10-11</time>
+<figure><img src="images/plus-33.png" width="200" height="309" alt="欧几里得"><figcaption>亚历山大城的欧几里得</figcaption></figure>
+<p>质数是大于 1 且只能被自身和 1 整除的自然数。最前面的几个例子是 2、3、5、7、11。好消息是，它们永远没有尽头。无论你沿数轴朝数增大的方向走多远，前面总还会有另一个质数。古希腊人早就知道质数有无穷多个。下面这个证明通常归功于古希腊最著名的数学家<a href="http://www-groups.dcs.st-and.ac.uk/~history/Biographies/Euclid.html">欧几里得</a>（尽管他使用的语言和概念与我们今天的不完全相同）。</p>
+<p>假设质数只有有限多个。可以给它们依次编号 p₁、p₂、p₃……一直到最后一个质数 p<sub>n</sub>。现在定义一个数</p>
+<div class="eq">P = p₁ × p₂ × p₃ × … × p<sub>n</sub> + 1。</div>
+<p>举个例子，假如只有五个质数，p₁ = 2，p₂ = 3，p₃ = 5，p₄ = 7，p₅ = 11，那么就有</p>
+<div class="eq">P = 2 × 3 × 5 × 7 × 11 + 1 = 2311。</div>
+<p>现在，如果 P 本身就是质数（我们的例子正是如此），那它显然不可能是名单里的任何一个质数，因为它比它们都大。如果 P 不是质数，那么和其他大于 1 的自然数一样，它可以写成质数的乘积。我们从能整除 P 的质数中选出一个，记作 p。这个 p 不可能是从 p₁ 到 p<sub>n</sub> 中的任何一个。因为如果是，它就能整除</p>
+<div class="eq">P − (p₁ × p₂ × p₃ × … × p<sub>n</sub>) = 1，</div>
+<p>这是不可能的，因为 1 不能被任何大于 1 的自然数整除。因此，p₁、p₂、p₃……一直到 p<sub>n</sub> 组成的集合不可能像我们假设的那样包含全部质数。这个矛盾意味着质数必有无穷多个。</p>
+<p>可以在 Plus 上继续阅读有关<a href="https://plus.maths.org/content/taxonomy/term/590">质数</a>和<a href="https://plus.maths.org/content/taxonomy/term/591">数论</a>的文章。</p>
+</article></main>
+<footer>英文原文 · Plus Maths<br><a lang="en" href="https://plus.maths.org/maths-minute-how-many-primes">Maths in a minute: How many primes?</a></footer>
+</body></html>

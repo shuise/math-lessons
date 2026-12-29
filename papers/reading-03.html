@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<title>拓扑学 · 好数学</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(28px,6vw,68px) 5vw 5em;max-width:calc(680px + 10vw);color:#1d3233;background:#faf9f4;font:clamp(17px,2vw,18px)/1.95 Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow-wrap:anywhere}
+h1,h2{line-height:1.45}h1{font-size:clamp(30px,5vw,42px);margin:0 0 .25em}h2{font-size:1.36em;margin:1.9em 0 .6em}
+a{color:#08675f;text-underline-offset:4px}a:hover{color:#97441c}
+time,figcaption,footer,small,aside,.video,form{font:15px/1.75 system-ui,sans-serif;color:#48625e}
+time{display:block;margin-bottom:2.2em}figure{text-align:center;margin:1.8em 0}img,svg{display:block;margin:auto;max-width:100%;height:auto}figcaption{max-width:560px;margin:.65em auto 0}
+ul{padding-left:1.35em}li{margin:.55em 0}.eq{text-align:center;font:1.08em/1.9 Georgia,serif;font-variant-numeric:tabular-nums;padding:.35em 0}b{color:#a2431d}sup,sub{line-height:0}footer,aside{border-top:1px solid #bdcbc4;margin-top:2.3em;padding-top:1.3em}input,button{font:inherit;max-width:58%;padding:.45em}button{cursor:pointer}output{display:block;margin-top:1em}.replay{max-width:100%;border:none;padding:0;background:none}.video{text-align:center}math{font-size:1.12em}
+</style></head>
+<body><main><article>
+<h1>拓扑学</h1>
+<time datetime="2022-03-23">2022-03-23</time>
+<p>一样东西不必圆得十全十美，也能算是球。足球、高尔夫球、网球有接缝或凹坑，甚至地球也不完全圆，因为它有山脉，两极还略微扁平。可我们仍然认为它们都是球形的。</p>
+<figure><img src="images/plus-3.png" width="300" height="205" alt="形变与洞的个数"><figcaption>要把一个没有洞的物体（比如图中左上角的球）变成一个有一个或两个洞的物体，只能把它撕开或刺穿。此图最早刊登于 Plus 的<a href="https://plus.maths.org/content/shape-things-come-part-i">《未来的形状》</a>。</figcaption></figure>
+<p>在数学里，<strong>拓扑学</strong>这个领域体现了对形变的这种宽容。只要能把一个物体变成另一个，途中不撕、不剪，只弯曲、拉伸或挤压，拓扑学就把两个物体视为相同。最有名的例子是，从拓扑学的角度看，球和碗相同，甜甜圈和咖啡杯相同。假如球和甜甜圈是黏土做的，你就可以把它们弯一弯、拉一拉，分别捏成碗和咖啡杯。但是，不撕开或剪出一个洞，就没法把碗变成有把的咖啡杯。</p>
+<p>这似乎说明，对于球面或甜甜圈表面这样的曲面，区分两个物体的关键在于洞的个数。事实确实如此。数学家已经证明，我们自然而然会想到的许多曲面，在拓扑上都等价于下列曲面之一：球面（零个洞）、甜甜圈的表面（专门称为<strong>环面</strong>，有一个洞），或者有两个洞、三个洞乃至更多洞的环面。从拓扑意义上说，洞的个数就确定了这样的曲面。</p>
+<figure><img src="images/plus-4.png" width="540" height="100" alt="球面、环面、双环面和三环面"><figcaption>球面、环面、带两个洞的曲面和带三个洞的曲面。球面图片来自 <a href="https://commons.wikimedia.org/wiki/File:Sphere_filled_blue.svg">Geek3</a>，依照知识共享许可使用。</figcaption></figure>
+<p>所谓“自然而然会想到的大多数曲面”，指的是<strong>闭的</strong>且<strong>可定向的</strong>曲面。闭的意思是，曲面没有边界，你沿着它走不会从边上掉下去（圆盘就是有边界的例子），而且可以用有限块小片把它盖住（用术语说，它是<strong>紧致的</strong>）。粗略地说，可定向就是曲面的两侧有清楚的区别，比如里面和外面。这与著名的<a href="https://plus.maths.org/content/mobius-rest">莫比乌斯带</a>恰成对照，后者只有一面。（关于闭曲面与可定向性，详见<a href="https://plus.maths.org/content/introducing-klein-bottle">这里</a>。）</p>
+<p>回到日常物品，现在我们知道，碗属于零个洞的那一类，杯子属于一个洞的那一类，眼镜（去掉镜片）属于两个洞的那一类，椒盐脆饼结则属于三个洞的那一类。用专业术语说，曲面上洞的个数叫作它的<strong>亏格</strong>。</p>
+<figure><img src="images/plus-5.png" width="500" height="281" alt="按亏格分类的日常物品"><figcaption>一些按洞的个数排列的物品。此图最早刊登于 Plus 的<a href="https://plus.maths.org/content/shape-things-come-part-i">《未来的形状》</a>。</figcaption></figure>
+<p>曲面是二维的，数学家还能在更高的维度里思考。一个自然的问题是，怎样从拓扑上刻画一个三维球面？（没有人能真正把它想象出来，所以想不出来也不用担心。）这个问题极难回答，牵涉到数学中最著名的问题之一——<strong>庞加莱猜想</strong>，还牵涉到一笔一百万美元的奖金、一枚享有盛誉的奖章，以及一位两者都不肯接受的隐居数学家。详情请读<a href="https://plus.maths.org/content/fields-medals-2006">这篇文章</a>。</p>
+<p>令人意外的是，到了更高的维度，事情又稍微容易了一些。在这些维度里，人们对所谓<strong>流形</strong>（曲面在高维中的对应物）的性质已有相当深入的了解。</p>
+<p>本文部分内容取自 Plus 的<a href="https://plus.maths.org/content/shape-things-come-part-i">《未来的形状》</a>。想进一步了解拓扑学，还可以阅读：</p>
+<ul><li><a href="https://plus.maths.org/content/space-do-all-roads-lead-home">在太空中，条条道路都通向家吗？</a></li>
+<li><a href="https://plus.maths.org/content/maths-minute-simplices-atoms-topology">一分钟数学：单纯形——几何的原子</a></li>
+<li><a href="https://plus.maths.org/content/richard-elwes">奇异球面，或四维空间为什么如此疯狂</a></li></ul>
+</article></main>
+<footer>英文原文 · Plus Maths<br><a lang="en" href="https://plus.maths.org/maths-minute-topology">Maths in a minute: Topology</a></footer>
+</body></html>

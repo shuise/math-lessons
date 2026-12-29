@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<title>数学混沌与蝴蝶效应 · 好数学</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(28px,6vw,68px) 5vw 5em;max-width:calc(680px + 10vw);color:#1d3233;background:#faf9f4;font:clamp(17px,2vw,18px)/1.95 Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow-wrap:anywhere}
+h1,h2{line-height:1.45}h1{font-size:clamp(30px,5vw,42px);margin:0 0 .25em}h2{font-size:1.36em;margin:1.9em 0 .6em}
+a{color:#08675f;text-underline-offset:4px}a:hover{color:#97441c}
+time,figcaption,footer,small,aside,.video,form{font:15px/1.75 system-ui,sans-serif;color:#48625e}
+time{display:block;margin-bottom:2.2em}figure{text-align:center;margin:1.8em 0}img,svg{display:block;margin:auto;max-width:100%;height:auto}figcaption{max-width:560px;margin:.65em auto 0}
+ul{padding-left:1.35em}li{margin:.55em 0}.eq{text-align:center;font:1.08em/1.9 Georgia,serif;font-variant-numeric:tabular-nums;padding:.35em 0}b{color:#a2431d}sup,sub{line-height:0}footer,aside{border-top:1px solid #bdcbc4;margin-top:2.3em;padding-top:1.3em}input,button{font:inherit;max-width:58%;padding:.45em}button{cursor:pointer}output{display:block;margin-top:1em}.replay{max-width:100%;border:none;padding:0;background:none}.video{text-align:center}math{font-size:1.12em}
+</style></head>
+<body><main><article>
+<h1>数学混沌与蝴蝶效应</h1>
+<time datetime="2023-01-26">2023-01-26</time>
+<figure><img src="images/plus-23.png" width="300" height="300" alt="洛伦兹吸引子"><figcaption>洛伦兹吸引子。图片来自<a href="http://en.wikipedia.org/wiki/Image:Lorenz_attractor_yb.svg">维基百科</a>，依据 <a href="https://en.wikipedia.org/wiki/GNU_Free_Documentation_License">GNU 自由文档许可证</a>转载。</figcaption></figure>
+<p>许多关于<strong>混沌理论</strong>的叙述，都把它的开端追溯到 20 世纪 60 年代初发生的一件事。美国数学家兼气象学家<a href="http://en.wikipedia.org/wiki/Edward_Lorenz">爱德华·洛伦兹</a>正在用计算机模拟基本的天气模式。模拟受一组<a href="https://plus.maths.org/content/maths-minute-differential-equations">微分方程</a>支配，每次模拟都得从一组初始值开始。一天，洛伦兹把同一个模拟运行了两遍，惊讶地发现两次给出的天气预报截然不同。他很快就找到了原因：第二次运行的初始值经过了舍入，改动小得看似微不足道。起始值的这一丁点差别，竟让方程吐出了一套完全不同的答案。</p>
+<p>洛伦兹偶然碰上的现象，后来被称为<strong>蝴蝶效应</strong>：蝴蝶扇动翅膀引起的微小气流，可能不断放大，最终在地球另一边引发一场飓风。数学家称这种效应为<strong>对初始条件的敏感依赖</strong>，它是数学混沌的标志之一。这意味着，即使方程在理论上可以预测系统的长期行为，在实践中也永远做不到。因为要分辨那些会导致截然不同结果的初始值，需要无限高的精度。</p>
+<p>洛伦兹并非第一个遇到这种现象的人。至少从 20 世纪初起，人们就已在物理系统和数学系统中观察到它，现代混沌理论的部分核心数学内容在那时也已经形成。不过，观察混沌效应所需的数百万次计算，直到计算机问世才成为可能。因此，混沌理论到 20 世纪下半叶才真正蓬勃发展起来。</p>
+<figure><img src="images/plus-24.png" width="354" height="245" alt="朱利亚集"><figcaption>一个朱利亚集，混沌理论产生的众多美丽分形之一。</figcaption></figure>
+<p>此后，数学家给出了数学混沌的精确定义，其中一个关键概念就是对初始条件的敏感依赖。他们在模拟物理过程的各种系统中都发现了混沌。用于<a href="https://plus.maths.org/content/maths-minute-logistic-map">模拟种群动态</a>的朴素二次方程，竟能产生极为丰富的混沌现象，成了数学家试图理解这种行为时的“实验小白鼠”。他们探索从混沌中涌现的模式，也探索催生混沌的模式，甚至试图预测它的不可预测性。这些见解影响了从金融到神经学的众多领域。</p>
+<p>谈混沌理论，怎能漏掉它产生的那些美丽图像？许多时候，可以用几何方式把动力系统呈现出来，例如用一个平面或三维空间来表示。有了这样的直观模型，就可以准确指出混沌出现在哪些区域。洛伦兹是最早这样做的人之一，他得到了<strong>洛伦兹吸引子</strong>精巧繁复的形状。很应景的是，它恰好像一只蝴蝶。20 世纪 70 年代，<a href="https://plus.maths.org/content/benoit-mandelbrot-has-died">伯努瓦·曼德尔布罗特</a>首次绘出了受二次方程支配的系统所产生的图像（详见<a href="https://plus.maths.org/content/fat-chance-chaos">这里</a>）。随着计算能力越来越容易获得，令人惊叹的分形图案纷纷出现。它们的美丽和复杂足以媲美大自然本身，数学家知道自己找到了好东西。混沌的几何性质和它的许多其他方面，至今仍未被完全理解。</p>
+</article></main>
+<footer>英文原文 · Plus Maths<br><a lang="en" href="https://plus.maths.org/maths-minute-chaos">Maths in a minute: Mathematical chaos and the butterfly effect</a></footer>
+</body></html>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<title>正态分布 · 好数学</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(28px,6vw,68px) 5vw 5em;max-width:calc(680px + 10vw);color:#1d3233;background:#faf9f4;font:clamp(17px,2vw,18px)/1.95 Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow-wrap:anywhere}
+h1,h2{line-height:1.45}h1{font-size:clamp(30px,5vw,42px);margin:0 0 .25em}h2{font-size:1.36em;margin:1.9em 0 .6em}
+a{color:#08675f;text-underline-offset:4px}a:hover{color:#97441c}
+time,figcaption,footer,small,aside,.video,form{font:15px/1.75 system-ui,sans-serif;color:#48625e}
+time{display:block;margin-bottom:2.2em}figure{text-align:center;margin:1.8em 0}img,svg{display:block;margin:auto;max-width:100%;height:auto}figcaption{max-width:560px;margin:.65em auto 0}
+ul{padding-left:1.35em}li{margin:.55em 0}.eq{text-align:center;font:1.08em/1.9 Georgia,serif;font-variant-numeric:tabular-nums;padding:.35em 0}b{color:#a2431d}sup,sub{line-height:0}footer,aside{border-top:1px solid #bdcbc4;margin-top:2.3em;padding-top:1.3em}input,button{font:inherit;max-width:58%;padding:.45em}button{cursor:pointer}output{display:block;margin-top:1em}.replay{max-width:100%;border:none;padding:0;background:none}.video{text-align:center}math{font-size:1.12em}
+</style></head>
+<body><main><article>
+<h1>正态分布</h1>
+<time datetime="2022-01-07">2022-01-07</time>
+<p>你在街上随机遇到一位女性，她的身高恰好是 170 厘米的概率有多大？</p>
+<p>这个问题看起来无从回答，幸好数学能帮上忙。数学告诉我们，人的身高服从一种叫作<strong>正态分布</strong>（有时也叫<strong>高斯分布</strong>）的<a href="https://plus.maths.org/content/maths-minute-probability-distributions">概率分布</a>，可以用一条钟形曲线表示。</p>
+<figure><img src="images/plus-11.png" width="600" height="306" alt="女性身高的正态分布"><figcaption>均值为 1.647、标准差为 7.07 的正态分布。这条曲线表示女性身高的分布，依据是一项覆盖北美、欧洲、东亚和澳大利亚共 20 个国家的大型研究。来源：<a href="https://ourworldindata.org/human-height#height-is-normally-distributed">Our World in Data</a>。</figcaption></figure>
+<p>这条曲线该怎样读呢？曲线的最高点对应身高的均值（也就是平均身高），即 164.7 厘米。随机选取一位女性，她的身高在 165 至 175 厘米之间的概率，等于钟形曲线下方、165 至 175 厘米这段区间上方的面积，即 0.17。同样，身高落在其他任何区间内的概率，都由该区间上方、曲线下方的面积给出。</p>
+<p>从数学上讲，上图的曲线就是正态分布的<strong>概率密度函数</strong>（详见<a href="https://plus.maths.org/content/maths-minute-probability-distributions">这里</a>）。它的数学表达式为</p>
+<div class="eq"><math display="block"><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>s</mi><msqrt><mn>2</mn><mi>π</mi></msqrt></mrow></mfrac><msup><mi>e</mi><mrow><mo>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mrow><mo>(</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>m</mi></mrow><mi>s</mi></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mrow></msup></math></div>
+<p>其中 m 是前面提到的均值，s 是所谓的<strong>标准差</strong>。它衡量钟形曲线的胖瘦，换句话说，就是概率分布得有多分散。在身高这个例子里，均值 m = 164.7 厘米，标准差 s = 7.07 厘米。</p>
+<p>如上图所示，女性身高落在均值左侧一个标准差以内的概率为 0.34。由曲线的对称性，落在均值右侧一个标准差以内的概率也是 0.34。这意味着，不论在哪一侧，女性身高与均值相差不超过一个标准差的概率为 0.68。所有正态分布都是如此，无论均值和标准差是多少，你都知道随机变量的取值落在均值上下一个标准差以内的概率为 0.68。（标准差是<strong>方差</strong>的平方根，关于方差可以看<a href="https://plus.maths.org/content/maths-minute-variance%20target=">这里</a>。）</p>
+<p>假如我们感兴趣的是腊肠犬的身高，而不是女性的身高，也会得到正态分布，只是具体形状不同（下方列出了不同形状的正态分布）。均值会小得多，所以整条钟形曲线所对应的身高会低得多。想来它们的身高也不会那么分散，标准差就会小一些，曲线也就比人类身高的曲线窄。（这段推测没有实际数据依据。我们找不到腊肠犬的身高数据，不过它们的身高总不至于相差太大吧。）</p>
+<p>我们怎么知道人和狗的身高服从正态分布呢？又怎么知道许许多多别的量，像人的鞋码、血压、测量误差，也服从正态分布？部分原因在于一个叫作<strong>中心极限定理</strong>的数学结论。它说，如果有许多相互独立的随机变量（可以取一系列不同数值的量），只要满足一定条件，它们的和就会呈正态分布。因此，在自然界或人造世界里，如果某个量可以看作许多独立因素之和，它就有可能服从正态分布。要看看中心极限定理怎样起作用，请读<a href="https://plus.maths.org/content/maths-three-minutes-central-limit-theorem">这篇文章</a>。</p>
+<p>下图展示了均值和标准差取不同数值时的正态分布。</p>
+<figure><img src="images/plus-12.png" width="600" height="517" alt="不同均值和标准差的正态曲线"><figcaption>均值和标准差取不同数值时的正态分布。</figcaption></figure>
+<aside>译校说明：上文保留英文原稿的数字。图注中的 1.647 若以米计，即正文的 164.7 厘米。按正文给定的均值 164.7 厘米和标准差 7.07 厘米计算，165 至 175 厘米的区间概率约为 0.4105，与原文的 0.17 不符。</aside>
+</article></main>
+<footer>英文原文 · Plus Maths<br><a lang="en" href="https://plus.maths.org/normal-distribution">Maths in a minute: The normal distribution</a></footer>
+</body></html>
