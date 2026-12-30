@@ -1,6 +1,6 @@
 /* ============================================================
    随堂测试 / 错题库
-   - 测试页：按来源页筛题，优先本页，不足 20 题从同知识点补充
+   - 测试页：仅从当前课件抽题；综合卷仅使用已读课件和错题库
    - 错题库：本地持久化，重新作答，确认掌握后移除
    ============================================================ */
 (function () {
@@ -19,6 +19,7 @@
 
   var mode = document.body.getAttribute('data-mode') || 'test';
   var params = new URLSearchParams(location.search);
+  if (mode === 'test' && (params.get('mode') === 'exam' || (!params.has('src') && !params.has('mode')))) mode = 'exam';
   var src = safeSrc(params.get('src'));
   var title = params.get('title') || '';
 
@@ -130,7 +131,15 @@
     writeWrong(data);
   }
 
-  /* ---------- 选题：优先来源页，再同知识点，最后全库 ---------- */
+  // These comparison questions span several lessons despite having one source link.
+  function belongsToLesson(q) {
+    return q.tag !== '元素性质递变' && q.tag !== '化学式与名称';
+  }
+
+  function stemKey(q) {
+    return q.stem.replace(/<[^>]*>/g, '').trim();
+  }
+
   function readLast() {
     try {
       var data = JSON.parse(sessionStorage.getItem(LAST_KEY) || '{}');
@@ -143,48 +152,25 @@
   }
 
   function pickTest(data) {
-    var all = data.questions.slice();
-    var exact = all.filter(function (q) { return normSource(q.source) === src; });
-    var area = areaOf(src);
-    var same = area ? all.filter(function (q) {
-      return q.area === area && normSource(q.source) !== src;
-    }) : [];
-    var rest = all.filter(function (q) { return q.area !== area; });
-
-    var lastMap = readLast();
-    var last = Array.isArray(lastMap[src]) ? lastMap[src] : [];
-    var lastSet = {};
-    last.forEach(function (id) { lastSet[id] = true; });
-
-    // 优先保留本页内容，每个范围内先选上次未出现的题。
-    var picked = [];
-    var seen = new Set();
-    function add(pool) {
-      var shuffled = shuffle(pool.slice());
-      [false, true].forEach(function (repeat) {
-        shuffled.some(function (q) {
-          if (picked.length >= 20) return true;
-          if (!!lastSet[q.id] !== repeat) return false;
-          var stem = q.stem.replace(/<[^>]*>/g, '').trim();
-          if (!seen.has(stem)) {
-            seen.add(stem);
-            picked.push(q);
-          }
-          return false;
-        });
-      });
+    const lastMap = readLast();
+    const last = new Set(Array.isArray(lastMap[src]) ? lastMap[src] : []);
+    const pool = shuffle(data.questions.filter(q =>
+      normSource(q.source) === src && belongsToLesson(q)));
+    pool.sort((a, b) => Number(last.has(a.id)) - Number(last.has(b.id)));
+    const seen = new Set();
+    const items = [];
+    for (const q of pool) {
+      const key = stemKey(q);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      items.push(q);
+      if (items.length === 10) break;
     }
-    add(exact);
-    var exactCount = picked.length;
-    add(same);
-    add(rest);
-
-    lastMap[src] = picked.map(function (q) { return q.id; });
+    lastMap[src] = items.map(q => q.id);
     saveLast(lastMap);
-    return { items: picked, exactCount: exactCount };
+    return items;
   }
 
-  /* ---------- 题目卡片 ---------- */
   function cardHTML(q, no, wrongInfo) {
     var meta = wrongInfo
       ? '<span class="qz-wrongmeta">错 ' + (wrongInfo.wrongCount || 1) + ' 次 · ' +
@@ -193,7 +179,7 @@
     var learn = mode === 'wrong'
       ? '<button type="button" class="qz-btn learn" data-act="remove">我确定已学会</button>'
       : '';
-    var submit = q.type === 'multi'
+    var submit = mode === 'wrong' && q.type === 'multi'
       ? '<button type="button" class="qz-btn primary" data-act="submit">提交</button>'
       : '';
     var opts = q.options.map(function (option, i) {
@@ -210,7 +196,7 @@
       '<div class="qz-opts">' + opts + '</div>' +
       '<div class="qz-actions">' +
       '<span class="qz-verdict"></span>' + submit +
-      '<button type="button" class="qz-btn" data-act="hint">思路提示</button>' + learn + '</div>' +
+      (mode !== 'wrong' ? '' : '<button type="button" class="qz-btn" data-act="hint">思路提示</button>') + learn + '</div>' +
       '<div class="qz-hint" hidden><b>思路提示</b>' + q.hint + '</div>' +
       '<div class="qz-analysis" hidden></div>' +
       '</article>';
@@ -241,7 +227,7 @@
     return picked.sort(function (a, b) { return a - b; });
   }
 
-  /* 单选点击即判分；多选先累积选项，点「提交」再判分 */
+  /* 试卷仅记录选择，错题库保留单题练习 */
   function chooseOption(opt) {
     var card = opt.closest('.qz-card');
     if (!card || opt.disabled || card.getAttribute('data-locked') === '1') return;
@@ -252,7 +238,7 @@
     var wasOn = opt.classList.contains('is-on');
     card.querySelectorAll('.qz-opt').forEach(function (item) { item.classList.remove('is-on'); });
     if (!wasOn) opt.classList.add('is-on');
-    judgeCard(card);
+    if (mode === 'wrong') judgeCard(card);
   }
 
   function judgeCard(card) {
@@ -262,7 +248,7 @@
 
     var selected = selectedIndexes(card);
     var verdict = card.querySelector('.qz-verdict');
-    if (!selected.length) {
+    if (!selected.length && mode === 'wrong') {
       if (q.type === 'multi') setVerdict(verdict, '请先选择答案', '');
       return;
     }
@@ -291,13 +277,13 @@
       var kind = extra.length && missing.length ? '错选且漏选'
         : (extra.length ? '多选了错误选项' : '漏选了正确选项');
       if (q.type === 'single') kind = '选择错误';
-      setVerdict(verdict, '回答错误 · ' + kind, 'bad');
+      setVerdict(verdict, selected.length ? '回答错误 · ' + kind : '未作答 · 0 分', 'bad');
       analysis.innerHTML = '<b>错误分析</b>' +
-        '<span class="qz-pick">你选择了 ' + letters(selected) +
+        '<span class="qz-pick">' + (selected.length ? '你选择了 ' + letters(selected) : '未作答') +
         '；正确答案是 ' + letters(answer) + '。</span>' +
         '<span class="qz-exp">' + explainHTML(q.explain) + '</span>';
       analysis.classList.add('is-badbox');
-      addWrong(q.id);
+      if (selected.length) addWrong(q.id);
     }
     if (q.source) {
       analysis.innerHTML += '<a href="../' + q.source + '" target="_blank" rel="noopener">' +
@@ -305,13 +291,8 @@
     }
     analysis.hidden = false;
 
-    if (mode === 'test') {
-      state.answered += 1;
-      if (correct) state.correct += 1;
-      updateTestProgress();
-    } else {
-      updateWrongSummary();
-    }
+    if (mode === 'wrong') updateWrongSummary();
+    else if (correct) state.correct += 1;
   }
 
   function learnCard(card) {
@@ -324,71 +305,21 @@
   }
 
   /* ---------- 测试页 ---------- */
-  function updateTestProgress() {
-    var total = state.total || ITEMS.length || 20;
-    var answeredEl = $('qzAnswered');
-    var correctEl = $('qzCorrect');
-    var wrongEl = $('qzWrong');
-    var totalEl = $('qzTotal');
-    var bar = $('qzBar');
-    if (answeredEl) answeredEl.textContent = state.answered;
-    if (correctEl) correctEl.textContent = state.correct;
-    if (wrongEl) wrongEl.textContent = wrongCount();
-    if (totalEl) totalEl.textContent = total;
-    if (bar) bar.style.width = Math.min(100, total ? state.answered / total * 100 : 0) + '%';
-
-    var done = $('qzDone');
-    if (done) {
-      done.hidden = state.answered < total;
-      if (state.answered >= total) {
-        var rate = total ? Math.round(state.correct / total * 100) : 0;
-        var text = $('qzDoneText');
-        if (text) {
-          text.innerHTML = '共 ' + total + ' 题，答对 <b>' + state.correct +
-            '</b> 题，正确率 <b>' + rate + '%</b>。' +
-            (wrongCount() ? ' 答错的题目已存入错题库。' : '');
-        }
-        var link = $('qzWrongLink');
-        if (link) link.textContent = '查看错题库（' + wrongCount() + '）';
-      }
-    }
-  }
-
   function initTest(data) {
-    var picked = pickTest(data);
-    ITEMS = picked.items;
-    state.total = ITEMS.length;
-
-    var sub = $('qzSub');
+    ITEMS = pickTest(data);
     if (!ITEMS.length) {
-      showError(new Error('题库为空'));
+      showEmpty('请从具体课件进入随堂测试。');
       return;
     }
-    if (sub) {
-      var supplement = ITEMS.length - picked.exactCount;
-      var note = picked.exactCount >= ITEMS.length
-        ? '全部来自本页知识点。'
-        : '本页直接相关 ' + picked.exactCount + ' 题，另从题库补充 ' +
-          supplement + ' 题。';
-      sub.innerHTML = '来源：<b>' + esc(title || src) + '</b> · 共 ' + ITEMS.length +
-        ' 题 · 单选点选即判分，多选点「提交」后判分 · 每次刷新重新抽题。<br>' + note;
-    }
+    $('qzSub').innerHTML = '来源：<b>' + esc(title || src) + '</b> · 仅考查本课内容，共 ' +
+      ITEMS.length + ' 题。交卷前可修改答案，整卷提交后统一判分。';
 
     var back = $('qzBack');
     if (back) back.href = '../' + src;
     var back2 = $('qzBack2');
     if (back2) back2.href = '../' + src;
 
-    var totalEl = $('qzTotal');
-    if (totalEl) totalEl.textContent = ITEMS.length;
-    var list = $('qzList');
-    list.innerHTML = ITEMS.map(function (q, i) { return cardHTML(q, i + 1, null); }).join('');
-    updateTestProgress();
-
-    var again = $('qzAgain');
-    if (again) {
-      again.addEventListener('click', function () { location.reload(); });
-    }
+    renderPaper();
   }
 
   /* ---------- 错题库页 ---------- */
@@ -440,23 +371,150 @@
     if (list) list.innerHTML = '';
   }
 
-  function loadBank() {
-    return fetch(BANK_URL, { cache: 'no-store' }).then(function (res) {
+  function showEmpty(message) {
+    document.querySelector('.quiz-progress').hidden = true;
+    $('qzSub').textContent = message;
+    if (mode === 'exam') document.querySelector('.quiz-eyebrow').textContent = '综合测试';
+  }
+
+  async function loadBank() {
+    async function read(url) {
+      const res = await fetch(url, { cache: 'no-store' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
-    }).then(function (data) {
-      if (!data || !Array.isArray(data.questions)) throw new Error('题库格式异常');
-      data.questions.forEach(function (q) { BYID[q.id] = q; });
-      return data;
-    });
+    }
+    const [data, extra] = await Promise.all([read(BANK_URL), read('../bank/lesson-extra.json')]);
+    if (!data || !Array.isArray(data.questions)) throw new Error('题库格式异常');
+    for (const [source, key, tag, stem, options, index, explain] of extra) {
+      const id = 'lesson-' + source.replace(/\.html$/, '').replace('/', '-') + '-' + key;
+      data.questions.push({ id, source, area: areaOf(source), tag, stem, options,
+        type: 'single', answer: [index], explain, hint: '请回顾本课的基本信息和“' + tag + '”知识点。' });
+    }
+    data.questions.forEach(q => { BYID[q.id] = q; });
+    return data;
   }
 
   var list = $('qzList');
+
+  function readHistory(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+    catch (e) { return fallback; }
+  }
+
+  function pickExam(questions) {
+    const recent = readHistory('chem-recent-pages-v2', []);
+    const pages = new Set(Array.isArray(recent) ? recent : []);
+    const mistakes = readWrong().items;
+    const wrong = [];
+    const studied = [];
+    for (const q of shuffle(questions.slice())) {
+      if (mistakes[q.id]) wrong.push(q);
+      else if (pages.has(normSource(q.source)) && belongsToLesson(q)) studied.push(q);
+    }
+    const priority = q => mistakes[q.id].wrongCount || 1;
+    wrong.sort((a, b) => priority(b) - priority(a));
+    const picked = [];
+    const seen = new Set();
+    function take(pool, limit) {
+      for (const q of pool) {
+        if (picked.length >= limit) break;
+        const key = stemKey(q);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        picked.push(q);
+      }
+    }
+    take(wrong, 8);
+    take(studied, 20);
+    take(wrong, 20);
+    const errors = picked.filter(q => mistakes[q.id]).length;
+    document.querySelector('.quiz-eyebrow').textContent = '综合测试 · ' + picked.length + ' 题';
+    $('qzSub').textContent = '错题复测 ' + errors + ' 题 · 已读满 5 分钟的课件 ' +
+      (picked.length - errors) + ' 题。' + (picked.length < 20
+        ? '符合条件的题目不足 20 道，按实际题量折算为百分制。' : '每题 5 分。') +
+      '多选须全部选对。交卷前可修改答案。';
+    return shuffle(picked);
+  }
+
+  function updateExam() {
+    state.answered = ITEMS.length -
+      Array.from(list.children).filter(card => !card.querySelector('.is-on')).length;
+    $('qzAnswered').textContent = state.answered;
+    $('qzBar').style.width = state.answered / ITEMS.length * 100 + '%';
+    $('examMissing').hidden = state.answered === ITEMS.length;
+  }
+
+  function initExam(data) {
+    ITEMS = pickExam(data.questions);
+    if (!ITEMS.length) {
+      showEmpty('暂无可用题目。请先累计阅读一节课满 5 分钟，或在随堂测试中积累错题。');
+      return;
+    }
+    renderPaper();
+  }
+
+  function renderPaper() {
+    $('qzTotal').textContent = ITEMS.length;
+    list.innerHTML = ITEMS.map((q, i) => cardHTML(q, i + 1)).join('');
+    const submit = $('examSubmit');
+    const cards = Array.from(list.children);
+    const missing = $('examMissing');
+    missing.onclick = function () {
+      const first = cards.find(card => !card.querySelector('.is-on'));
+      if (first) first.scrollIntoView({ block: 'center' });
+    };
+    submit.disabled = false;
+    updateExam();
+    submit.onclick = function () {
+      const skipped = cards.length - state.answered;
+      if (skipped && !window.confirm('还有 ' + skipped + ' 道题未答，将按 0 分计。确认交卷吗？')) {
+        missing.click();
+        return;
+      }
+      submit.disabled = true;
+      missing.hidden = true;
+      cards.forEach(judgeCard);
+      const score = Math.round(state.correct / cards.length * 100) + ' / 100 分';
+      const stats = '答对 ' + state.correct + ' 题 · 答错 ' + (state.answered - state.correct) +
+        ' 题 · 未答 ' + skipped + ' 题';
+      $('qzDone').querySelector('h2').textContent = score;
+      $('qzDoneText').textContent = stats;
+      $('resultScore').textContent = score;
+      $('resultStats').textContent = stats;
+      const result = $('examResult');
+      if (typeof result.showModal === 'function') result.showModal();
+      else window.alert('判卷结果：' + score + '\n' + stats);
+      $('qzDone').hidden = false;
+      $('qzAgain').onclick = () => location.reload();
+      const filterLabel = skipped ? '错题与未答' : '只看错题';
+      submit.textContent = filterLabel;
+      submit.disabled = state.correct === cards.length;
+      submit.onclick = function () {
+        const onlyWrong = submit.textContent === filterLabel;
+        cards.forEach(card => { card.hidden = onlyWrong && !card.querySelector('.is-badbox'); });
+        submit.textContent = onlyWrong ? '查看全部' : filterLabel;
+        window.scrollTo(0, 0);
+      };
+      window.scrollTo(0, 0);
+    };
+  }
+
+  if (mode === 'exam') {
+    document.title = '学习成果校验 · 化学基础知识';
+    $("qzTotal").textContent = 20;
+    document.querySelector('.quiz-title').textContent = '学习成果校验';
+    document.querySelector('.quiz-eyebrow').textContent = '综合测试 · 20 题';
+    $('qzSub').textContent = '正在根据本浏览器的学习记录组卷…';
+    $('qzBack').textContent = '← 返回首页';
+    $('qzBack2').textContent = '返回首页';
+  }
+
   if (list) {
     list.addEventListener('click', function (e) {
       var opt = e.target.closest('.qz-opt');
       if (opt && !opt.disabled) {
         chooseOption(opt);
+        if (mode !== 'wrong') updateExam();
         return;
       }
       var action = e.target.closest('[data-act]');
@@ -476,6 +534,7 @@
 
   loadBank().then(function (data) {
     if (mode === 'test') initTest(data);
+    else if (mode === 'exam') initExam(data);
     else initWrong(data);
   }).catch(showError);
 })();

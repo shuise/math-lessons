@@ -15,15 +15,14 @@
     <a class="quiz-back" id="qzBack" href="../index.html">← 返回来源页</a>
     <p class="quiz-eyebrow">CLASS QUIZ · 随堂测试</p>
     <h1 class="quiz-title">随堂测试</h1>
-    <p class="quiz-sub" id="qzSub">正在根据本页内容准备 20 道选择题…</p>
+    <p class="quiz-sub" id="qzSub">正在根据本页内容准备 10 道选择题…</p>
   </header>
 
   <div class="quiz-progress">
     <div class="quiz-progress-line">
-      <span>已答 <b id="qzAnswered">0</b> / <span id="qzTotal">20</span></span>
-      <span>答对 <b id="qzCorrect">0</b></span>
-      <span>错题库 <b id="qzWrong">0</b></span>
-      <span class="quiz-progress-note" id="qzNote"></span>
+      <span>已答 <b id="qzAnswered">0</b> / <span id="qzTotal">10</span></span>
+      <button type="button" class="qz-btn" id="examMissing" hidden>跳到未答题</button>
+      <button type="button" class="qz-btn primary" id="examSubmit" disabled>提交考卷</button>
     </div>
     <div class="qz-bar"><i id="qzBar"></i></div>
   </div>
@@ -48,6 +47,12 @@
   </div>
 
   <div class="qz-list" id="qzList"></div>
+  <dialog id="examResult" aria-labelledby="resultTitle">
+    <h2 id="resultTitle">判卷结果</h2>
+    <strong id="resultScore"></strong>
+    <p id="resultStats"></p>
+    <form method="dialog"><button class="qz-btn primary" autofocus>查看逐题解析</button></form>
+  </dialog>
 </main>
 <noscript>本页面需要启用 JavaScript 才能作答。</noscript>
 <script src="app.js" defer></script>

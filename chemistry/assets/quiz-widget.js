@@ -48,6 +48,57 @@
     return src;
   }
 
+  // Accumulate foreground reading time across visits to the same lesson.
+  var page = pageSource();
+  if (/^(elements|compounds|concepts|topics)\//.test(page) && !/\/index\.html$/.test(page)) {
+    trackReading(page);
+  }
+
+  function trackReading(path) {
+    var key = 'chem-reading-ms-v1:' + path;
+    var target = 5 * 60 * 1000;
+    var elapsed = 0;
+    var start = null;
+    var timer;
+    var finished = false;
+    var away = false;
+
+    function tick() {
+      if (finished) return;
+      clearTimeout(timer);
+      var now = performance.now();
+      var delta = start === null ? 0 : now - start;
+      start = null;
+      try {
+        var saved = Number(localStorage.getItem(key));
+        if (saved > elapsed && saved < target) elapsed = saved;
+        elapsed += delta;
+        if (elapsed >= target) {
+          var listKey = 'chem-recent-pages-v2';
+          var recent = JSON.parse(localStorage.getItem(listKey) || '[]');
+          if (!Array.isArray(recent)) recent = [];
+          recent = recent.filter(function (item) { return item !== path; });
+          localStorage.setItem(listKey, JSON.stringify([path].concat(recent).slice(0, 60)));
+          localStorage.removeItem(key);
+          finished = true;
+          return;
+        }
+        if (delta > 0) localStorage.setItem(key, String(elapsed));
+      } catch (e) { return; }
+      if (!away && !document.hidden && document.hasFocus()) {
+        start = now;
+        timer = setTimeout(tick, Math.min(10000, target - elapsed));
+      }
+    }
+
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    window.addEventListener('blur', tick);
+    window.addEventListener('pagehide', function () { away = true; tick(); });
+    window.addEventListener('pageshow', function () { away = false; tick(); });
+    tick();
+  }
+
   function wrongCount() {
     try {
       var raw = localStorage.getItem('chem-quiz-wrong-v1');
@@ -68,9 +119,11 @@
     test.href = root + '/quiz/index.html?src=' + encodeURIComponent(src) +
       '&title=' + encodeURIComponent(document.title);
     test.setAttribute('aria-label', '进入随堂测试');
-    test.title = '基于本页内容随机抽取 20 道选择题';
+    test.title = '基于本页内容随机抽取 10 道选择题';
     test.textContent = '随堂测试';
-    document.body.appendChild(test);
+    if (/^(elements|compounds|concepts|topics)\//.test(src) && !/\/index\.html$/.test(src)) {
+      document.body.appendChild(test);
+    }
 
     var wrong = null;
 
