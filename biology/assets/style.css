@@ -386,21 +386,26 @@ button.ghost { background: transparent; }
   color: #33544a;
 }
 
-.sheet .explain-list,
-.card-detail .explain-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sheet .explain-list li,
-.card-detail .explain-list li {
-  border-left: 3px solid var(--accent-soft);
-  padding: 2px 0 2px 10px;
-  margin-bottom: 9px;
-  font-size: 13.5px;
+.related-cards { display: grid; gap: 8px; }
+.related-cards button {
+  text-align: left;
+  line-height: 1.55;
   color: var(--ink-soft);
+  padding: 11px 32px 11px 13px;
+  position: relative;
+  overflow-wrap: anywhere;
 }
+.related-cards strong { display: block; color: #11665b; margin-bottom: 3px; }
+.related-cards button::after {
+  content: '›';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 12px;
+  font-size: 22px;
+}
+.related-cards button:is(:hover, :focus-visible) { background: #eff8f3; border-color: #11665b; }
+#card { scroll-margin-top: 12px; }
 
 .sheet svg,
 .card-detail svg {

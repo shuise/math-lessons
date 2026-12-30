@@ -51,6 +51,15 @@
     hits.hidden = true;
   }
 
+  elDetail.addEventListener('click', function (event) {
+    var link = event.target.closest('[data-related]');
+    if (!link) return;
+    render(app.byId(link.dataset.related));
+    elTitle.tabIndex = -1;
+    elTitle.focus({preventScroll: true});
+    elCard.scrollIntoView({block: 'start'});
+  });
+
   function nextCard() {
     render(randomCard(current ? current.id : null));
   }

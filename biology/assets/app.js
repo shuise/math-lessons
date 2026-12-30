@@ -88,6 +88,11 @@
     modal = document.getElementById('modal');
     if (!modal) return;
     modal.addEventListener('click', function (e) {
+      var link = e.target.closest('[data-related]');
+      if (link) {
+        app.showDetail(app.byId(link.dataset.related));
+        modal.querySelector('.close').focus({preventScroll: true});
+      }
       if (e.target === modal || e.target.closest('.close')) closeModal();
     });
     document.addEventListener('keydown', function (e) {
@@ -107,7 +112,9 @@
 
   app.detailBody = function (card, skipText) {
     var siblings = CARDS.filter(function (c) {
-      return c.kpt === card.kpt && c.id !== card.id;
+      return c.module === card.module && c.kpt === card.kpt && c.id !== card.id;
+    }).sort(function (a, b) {
+      return Math.abs(a.no - card.no) - Math.abs(b.no - card.no);
     }).slice(0, 4);
     var practice = QUESTIONS.filter(function (q) { return q.cards.indexOf(card.id) >= 0; }).length;
     var diagram = app.diagramSVG(card);
@@ -115,10 +122,11 @@
     return (skipText ? '' : '<h4>知识点</h4><p>' + app.esc(card.text) + '</p>') +
       (tip ? '<h4>理解提示</h4><p class="tip">' + app.esc(tip) + '</p>' : '') +
       (diagram ? '<h4>结构示意</h4>' + diagram : '') +
-      (siblings.length ? '<h4>相关知识点</h4><ul class="explain-list">' +
+      (siblings.length ? '<h4>相关知识卡片</h4><div class="related-cards">' +
         siblings.map(function (c) {
-          return '<li>' + app.esc(c.text) + '</li>';
-        }).join('') + '</ul>' : '') +
+          return '<button type="button" data-related="' + c.id + '">' +
+            '<strong>' + app.esc(c.title) + '</strong>' + app.esc(c.text) + '</button>';
+        }).join('') + '</div>' : '') +
       (practice ? '<p class="note">题库中与本知识点相关的练习共 ' + practice + ' 道</p>' : '');
   };
   app.renderCardDetail = function (container, card) {
@@ -134,6 +142,7 @@
 
     modal.querySelector('.sheet').innerHTML = html;
     modal.hidden = false;
+    modal.querySelector('.sheet').scrollTop = 0;
     document.body.style.overflow = 'hidden';
   };
 
