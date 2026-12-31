@@ -1,6 +1,6 @@
 /* ============================================================
    随堂测试 / 错题库
-   - 测试页：仅从当前课件抽题；综合卷仅使用已读课件和错题库
+   - 测试页：仅从当前课件抽题；综合卷优先使用已读课件和错题库，无匹配时从全题库随机抽取
    - 错题库：本地持久化，重新作答，确认掌握后移除
    ============================================================ */
 (function () {
@@ -407,7 +407,8 @@
     const mistakes = readWrong().items;
     const wrong = [];
     const studied = [];
-    for (const q of shuffle(questions.slice())) {
+    const pool = shuffle(questions.slice());
+    for (const q of pool) {
       if (mistakes[q.id]) wrong.push(q);
       else if (pages.has(normSource(q.source)) && belongsToLesson(q)) studied.push(q);
     }
@@ -427,10 +428,15 @@
     take(wrong, 8);
     take(studied, 20);
     take(wrong, 20);
+    const randomPaper = picked.length === 0;
+    if (randomPaper) take(pool, 20);
     const errors = picked.filter(q => mistakes[q.id]).length;
     document.querySelector('.quiz-eyebrow').textContent = '综合测试 · ' + picked.length + ' 题';
-    $('qzSub').textContent = '错题复测 ' + errors + ' 题 · 已读满 5 分钟的课件 ' +
-      (picked.length - errors) + ' 题。' + (picked.length < 20
+    const sourceLabel = randomPaper
+      ? '本次从全题库随机抽取 ' + picked.length + ' 题。'
+      : '错题复测 ' + errors + ' 题 · 已读满 5 分钟的课件 ' +
+        (picked.length - errors) + ' 题。';
+    $('qzSub').textContent = sourceLabel + (picked.length < 20
         ? '符合条件的题目不足 20 道，按实际题量折算为百分制。' : '每题 5 分。') +
       '多选须全部选对。交卷前可修改答案。';
     return shuffle(picked);
@@ -447,7 +453,7 @@
   function initExam(data) {
     ITEMS = pickExam(data.questions);
     if (!ITEMS.length) {
-      showEmpty('暂无可用题目。请先累计阅读一节课满 5 分钟，或在随堂测试中积累错题。');
+      showEmpty('题库中暂无可用题目。');
       return;
     }
     renderPaper();
