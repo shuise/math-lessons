@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<title>看见勾股定理 · 好数学</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(28px,6vw,68px) 5vw 5em;max-width:calc(680px + 10vw);color:#1d3233;background:#faf9f4;font:clamp(17px,2vw,18px)/1.95 Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow-wrap:anywhere}
+h1,h2{line-height:1.45}h1{font-size:clamp(30px,5vw,42px);margin:0 0 .25em}h2{font-size:1.36em;margin:1.9em 0 .6em}
+a{color:#08675f;text-underline-offset:4px}a:hover{color:#97441c}
+time,figcaption,footer,small,aside,.video,form{font:15px/1.75 system-ui,sans-serif;color:#48625e}
+time{display:block;margin-bottom:2.2em}figure{text-align:center;margin:1.8em 0}img,svg{display:block;margin:auto;max-width:100%;height:auto}figcaption{max-width:560px;margin:.65em auto 0}
+ul{padding-left:1.35em}li{margin:.55em 0}.eq{text-align:center;font:1.08em/1.9 Georgia,serif;font-variant-numeric:tabular-nums;padding:.35em 0}b{color:#a2431d}sup,sub{line-height:0}footer,aside{border-top:1px solid #bdcbc4;margin-top:2.3em;padding-top:1.3em}input,button{font:inherit;max-width:58%;padding:.45em}button{cursor:pointer}output{display:block;margin-top:1em}.replay{max-width:100%;border:none;padding:0;background:none}.video{text-align:center}math{font-size:1.12em}
+</style></head>
+<body><main><article>
+<h1>看见勾股定理</h1>
+<time datetime="2018-12-02">2018-12-02</time>
+<p>几何学有个妙处，有时候只用图画就能证明一些事情。毕达哥拉斯关于直角三角形的著名定理就是个好例子。把两条较短的边记作 a 和 b，把直角所对的边记作 c，总有</p>
+<div class="eq">a² + b² = c²。</div>
+<p>下面是勾股定理的三种图示证明，由<a href="https://academics.nsuok.edu/mathematics/MeettheFaculty/JohnDiamantopoulos.aspx">美国东北州立大学</a>的数学教授约翰·迪亚曼托普洛斯寄给 Plus。</p>
+<p>第一种图示证明很可能与毕达哥拉斯本人用过的证明相似。请看这张 GIF 动图，看看怎样把最初那个正方形里的各个区域重新排列，完成证明。想重播动图，只要把鼠标移到图上。</p>
+<figure><button class="replay" type="button" title="点击重播" aria-label="重播：第一种拼图证明"><img src="https://plus.maths.org/content/sites/plus.maths.org/files/articles/2018/visual_proof/Pythagoras1.gif" alt="第一种拼图证明" onerror="this.parentNode.hidden=true;this.parentNode.nextElementSibling.hidden=false"></button><div hidden><svg viewBox="0 0 440 240" role="img" aria-label="两种拼法，绿色为相同的四个三角形，白色为剩余面积">
+<g fill="#9ccfc2" stroke="#245b57" stroke-width="1.5">
+<path d="M5 5h200v200H5z M235 5h200v200H235z"/>
+<path fill="white" d="M85 5L205 85 125 205 5 125Z M235 5h80v80h-80Z M315 85h120v120H315Z"/>
+<path d="M315 5L435 85M235 85L315 205"/></g>
+<g font-size="22" text-anchor="middle" fill="#204440"><text x="105" y="112">c²</text><text x="275" y="52">a²</text><text x="375" y="152">b²</text><text x="105" y="232">c²</text><text x="335" y="232">a² + b²</text></g></svg><small>原动图暂时无法加载，以上为本地静态示意图。<a href="https://plus.maths.org/content/sites/plus.maths.org/files/articles/2018/visual_proof/Pythagoras1.gif">查看原动图</a></small></div></figure>
+<p>下面的视频演示了这个证明。你还可以在<a href="https://www.geogebra.org/classic/xqanbavm">这里</a>动手试试演示这一证明的 GeoGebra 小程序。</p>
+<p class="video"><a href="https://www.youtube.com/watch?v=Txd-K2y40M8">▶ 观看第 1 种证明的视频</a></p>
+<p>第二种图示证明可能与古印度数学家<a href="https://mathshistory.st-andrews.ac.uk/Biographies/Bhaskara_II/">婆什迦罗</a>用过的一种证明相似。这一次，证明同样靠重新排列各个区域来完成，只是起初有两个正方形。想重播动图，只要把鼠标移到图上。</p>
+<figure><button class="replay" type="button" title="点击重播" aria-label="重播：第二种拼图证明"><img src="https://plus.maths.org/content/sites/plus.maths.org/files/articles/2018/visual_proof/Pythagoras_second.gif" alt="第二种拼图证明" onerror="this.parentNode.hidden=true;this.parentNode.nextElementSibling.hidden=false"></button><div hidden><svg viewBox="0 0 440 245" role="img" aria-label="四块全等三角形可拼成两个 a × b 矩形。白色小方块的面积为 (b−a)²。"><path d="M15 15H195V195H15Z" fill="#addbd1" stroke="#17685e" stroke-width="2"/><path d="M15 15L79.8 101.4L195 15M195 15L108.6 79.8L195 195M195 195L130.2 108.6L15 195M15 195L101.4 130.2L15 15" fill="none" stroke="#17685e"/><path d="M79.8 101.4L108.6 79.8L130.2 108.6L101.4 130.2Z" fill="white" stroke="#17685e" stroke-width="2"/><text x="105.0" y="111.0" text-anchor="middle" font-size="9" fill="#223936">(b−a)²</text><text x="105.0" y="220.0" text-anchor="middle" font-size="15" fill="#223936">c²</text><path d="M245 18h144v108H245ZM245 126h144v108H245Z M245 18L389 126M245 126L389 234" fill="#addbd1" stroke="#17685e" stroke-width="2"/><path d="M395 110h36v36h-36Z" fill="white" stroke="#17685e" stroke-width="2"/><text x="318.0" y="72.0" text-anchor="middle" font-size="15" fill="#223936">ab</text><text x="318.0" y="183.0" text-anchor="middle" font-size="15" fill="#223936">ab</text></svg><small>原动图暂时无法加载，以上为本地静态示意图。<a href="https://plus.maths.org/content/sites/plus.maths.org/files/articles/2018/visual_proof/Pythagoras_second.gif">查看原动图</a></small></div></figure>
+<p>下面的视频演示了这个证明。你还可以在<a href="https://www.geogebra.org/classic/ypgfeza4">这里</a>动手试试演示这一证明的 GeoGebra 小程序。</p>
+<p class="video"><a href="https://www.youtube.com/watch?v=gkCkjkJ-4L4">▶ 观看第 2 种证明的视频</a></p>
+<p>第三种图示证明最初由美国第 20 任总统<a href="https://en.wikipedia.org/wiki/James_A._Garfield">詹姆斯·加菲尔德</a>构造出来。它用到了三角形的面积公式。我们倒真想知道，现任美国总统闲暇时是不是也摆弄几何。想重播动图，只要把鼠标移到图上。</p>
+<figure><button class="replay" type="button" title="点击重播" aria-label="重播：加菲尔德的梯形证明"><img src="https://plus.maths.org/content/sites/plus.maths.org/files/articles/2018/visual_proof/Pythagoras3a.gif" alt="加菲尔德的梯形证明" onerror="this.parentNode.hidden=true;this.parentNode.nextElementSibling.hidden=false"></button><div hidden><svg viewBox="0 0 440 265" role="img" aria-label="两条竖边互相平行，它们之间的距离为 a+b。"><path d="M70 230V110L230 230L350 70V230Z" fill="#addbd1" stroke="#17685e" stroke-width="2"/><path d="M70 110L350 70L230 230Z" fill="white" stroke="#17685e" stroke-width="2"/><path d="M218 221l9 -12 12 9" fill="none" stroke="#17685e" stroke-width="2"/><text x="54.0" y="174.0" text-anchor="middle" font-size="15" fill="#223936">a</text><text x="365.0" y="155.0" text-anchor="middle" font-size="15" fill="#223936">b</text><text x="150.0" y="250.0" text-anchor="middle" font-size="15" fill="#223936">b</text><text x="290.0" y="250.0" text-anchor="middle" font-size="15" fill="#223936">a</text><text x="135.0" y="184.0" text-anchor="middle" font-size="15" fill="#223936">c</text><text x="304.0" y="171.0" text-anchor="middle" font-size="15" fill="#223936">c</text><text x="213.0" y="135.0" text-anchor="middle" font-size="15" fill="#223936">c² / 2</text></svg><small>原动图暂时无法加载，以上为本地静态示意图。<a href="https://plus.maths.org/content/sites/plus.maths.org/files/articles/2018/visual_proof/Pythagoras3a.gif">查看原动图</a></small></div></figure>
+<p>下面的视频演示了这个证明。你还可以在<a href="https://www.geogebra.org/m/hxuve76q">这里</a>动手试试演示这一证明的 GeoGebra 小程序。</p>
+<p class="video"><a href="https://www.youtube.com/watch?v=WyhXJpXAgZ8">▶ 观看第 3 种证明的视频</a></p>
+<p>你大概已经注意到，最后一种图示证明用到了这个等式：</p>
+<div class="eq">(a + b)² = a² + 2ab + b²。</div>
+<p>这个等式也可以用图画来说明。想重播动图，只要把鼠标移到图上。</p>
+<figure><button class="replay" type="button" title="点击重播" aria-label="重播：完全平方公式的面积证明"><img src="https://plus.maths.org/content/sites/plus.maths.org/files/articles/2018/visual_proof/animation1a.gif" alt="完全平方公式的面积证明" onerror="this.parentNode.hidden=true;this.parentNode.nextElementSibling.hidden=false"></button><div hidden><svg viewBox="0 0 440 220" role="img" aria-label="沿两条分界线切开，得到 (a+b)² = a²+2ab+b²。"><path d="M120 10h200v200H120Z" fill="#addbd1" stroke="#17685e" stroke-width="2"/><path d="M120 10h80v80h-80ZM200 90h120v120H200Z" fill="white" stroke="#17685e" stroke-width="2"/><text x="160.0" y="55.0" text-anchor="middle" font-size="15" fill="#223936">a²</text><text x="260.0" y="55.0" text-anchor="middle" font-size="15" fill="#223936">ab</text><text x="160.0" y="155.0" text-anchor="middle" font-size="15" fill="#223936">ab</text><text x="260.0" y="155.0" text-anchor="middle" font-size="15" fill="#223936">b²</text></svg><small>原动图暂时无法加载，以上为本地静态示意图。<a href="https://plus.maths.org/content/sites/plus.maths.org/files/articles/2018/visual_proof/animation1a.gif">查看原动图</a></small></div></figure>
+<h2>关于本文</h2>
+<figure><img src="images/plus-48.png" width="138" height="177" alt="作者 John C. D. Diamantopoulos"></figure>
+<p>约翰·C. D. 迪亚曼托普洛斯是美国俄克拉何马州塔勒夸市东北州立大学数学与计算机科学系的教授。他感兴趣的数学领域包括常微分方程、数学教育和数学史。他也非常积极地参与所在教会的活动，志愿承担电脑制作、演示，以及其他任何需要人手的工作。</p>
+<p>本文于 2018 年 2 月首次发表，2019 年 12 月更新。</p>
+</article></main>
+<footer>英文原文 · Plus Maths<br><a lang="en" href="https://plus.maths.org/index.php/seeing-pythagoras">Seeing Pythagoras</a></footer>
+<script>for(const b of document.querySelectorAll('.replay')){const play=()=>{const img=b.querySelector('img');const src=img.src;img.removeAttribute("src");img.src=src};b.onmouseenter=play;b.onclick=play}</script><script src="../dt.js"></script>
+</body></html>

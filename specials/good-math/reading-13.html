@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<title>为什么 √2 是无理数？ · 好数学</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(28px,6vw,68px) 5vw 5em;max-width:calc(680px + 10vw);color:#1d3233;background:#faf9f4;font:clamp(17px,2vw,18px)/1.95 Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow-wrap:anywhere}
+h1,h2{line-height:1.45}h1{font-size:clamp(30px,5vw,42px);margin:0 0 .25em}h2{font-size:1.36em;margin:1.9em 0 .6em}
+a{color:#08675f;text-underline-offset:4px}a:hover{color:#97441c}
+time,figcaption,footer,small,aside,.video,form{font:15px/1.75 system-ui,sans-serif;color:#48625e}
+time{display:block;margin-bottom:2.2em}figure{text-align:center;margin:1.8em 0}img,svg{display:block;margin:auto;max-width:100%;height:auto}figcaption{max-width:560px;margin:.65em auto 0}
+ul{padding-left:1.35em}li{margin:.55em 0}.eq{text-align:center;font:1.08em/1.9 Georgia,serif;font-variant-numeric:tabular-nums;padding:.35em 0}b{color:#a2431d}sup,sub{line-height:0}footer,aside{border-top:1px solid #bdcbc4;margin-top:2.3em;padding-top:1.3em}input,button{font:inherit;max-width:58%;padding:.45em}button{cursor:pointer}output{display:block;margin-top:1em}.replay{max-width:100%;border:none;padding:0;background:none}.video{text-align:center}math{font-size:1.12em}
+</style></head>
+<body><main><article>
+<h1>为什么 √2 是无理数？</h1>
+<time datetime="2016-11-10">2016-11-10</time>
+<figure><img src="images/plus-27.png" width="206" height="240" alt="希帕索斯"><figcaption>√2 为无理数的证明通常归功于毕达哥拉斯学派的成员<a href="https://en.wikipedia.org/wiki/Hippasus">梅塔蓬图姆的希帕索斯</a>。据说，由于毕达哥拉斯学派不喜欢无理数这个想法，他因这项发现而遭到杀害（不过史料颇为含糊）。</figcaption></figure>
+<p>下面是数学史上最优雅的证明之一。它证明 √2 是一个无理数，换句话说，无法把它写成分数 a/b，其中 a 和 b 都是整数。</p>
+<p>首先假设 √2 可以写成分数 a/b，且 a 和 b 没有大于 1 的公因数。如果有，我们把它约掉就行。用符号表示就是</p>
+<div class="eq">a/b = √2。</div>
+<p>两边平方得到</p>
+<div class="eq">a²/b² = 2。</div>
+<p>再乘以 b²，得到</p>
+<div class="eq">a² = 2b²。</div>
+<p>这意味着 a² 是偶数，因为它是 2 的倍数。既然 a² 是偶数，a 也必定是偶数（你可以自己验证，奇数的平方是奇数）。因此，存在另一个整数 c，使得 a 可以写成 2c。于是</p>
+<div class="eq">2b² = a² = (2c)² = 4c²。</div>
+<p>各项都除以 2，得到</p>
+<div class="eq">b² = 2c²。</div>
+<p>这意味着 b² 是偶数，从而 b 也是偶数。可这样一来，a 和 b 都是偶数，这与我们假设它们没有大于 1 的公因数相矛盾。因为如果两者都是偶数，它们就有公因数 2。这个矛盾说明，我们最初的假设，也就是 √2 能写成分数 a/b，必定是错的。因此，√2 是无理数。</p>
+<p>这个证明是<strong>反证法</strong>的一个著名例子。想了解这种证明方法，可以读<a href="https://plus.maths.org/content/something-nothing">《无中生有？》</a>。</p>
+</article></main>
+<footer>英文原文 · Plus Maths<br><a lang="en" href="https://plus.maths.org/maths-minute-square-root-2-irrational">Maths in a minute: The square root of 2 is irrational</a></footer>
+<script src="../dt.js"></script>
+</body></html>

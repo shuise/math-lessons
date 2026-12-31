@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%93%90%3C/text%3E%3C/svg%3E">
+<title>欧拉恒等式 · 好数学</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:clamp(28px,6vw,68px) 5vw 5em;max-width:calc(680px + 10vw);color:#1d3233;background:#faf9f4;font:clamp(17px,2vw,18px)/1.95 Georgia,"Songti SC","Noto Serif CJK SC",serif;overflow-wrap:anywhere}
+h1,h2{line-height:1.45}h1{font-size:clamp(30px,5vw,42px);margin:0 0 .25em}h2{font-size:1.36em;margin:1.9em 0 .6em}
+a{color:#08675f;text-underline-offset:4px}a:hover{color:#97441c}
+time,figcaption,footer,small,aside,.video,form{font:15px/1.75 system-ui,sans-serif;color:#48625e}
+time{display:block;margin-bottom:2.2em}figure{text-align:center;margin:1.8em 0}img,svg{display:block;margin:auto;max-width:100%;height:auto}figcaption{max-width:560px;margin:.65em auto 0}
+ul{padding-left:1.35em}li{margin:.55em 0}.eq{text-align:center;font:1.08em/1.9 Georgia,serif;font-variant-numeric:tabular-nums;padding:.35em 0}b{color:#a2431d}sup,sub{line-height:0}footer,aside{border-top:1px solid #bdcbc4;margin-top:2.3em;padding-top:1.3em}input,button{font:inherit;max-width:58%;padding:.45em}button{cursor:pointer}output{display:block;margin-top:1em}.replay{max-width:100%;border:none;padding:0;background:none}.video{text-align:center}math{font-size:1.12em}
+</style></head>
+<body><main><article>
+<h1>欧拉恒等式</h1>
+<time datetime="2017-09-15">2017-09-15</time>
+<p>欧拉恒等式常被誉为数学中最美的公式。人们把它印在穿的 T 恤上，甚至把它文在身上。为什么呢？</p>
+<p>这个恒等式写作</p>
+<div class="eq">e<sup>iπ</sup> + 1 = 0，</div>
+<figure><img src="images/plus-28.png" width="250" height="313" alt="欧拉肖像"><figcaption>莱昂哈德·欧拉，1707—1783 年。肖像由约翰·格奥尔格·布鲁克绘制。</figcaption></figure>
+<p>其中 e = 2.7182818284… 是自然对数的底，π = 3.1415926535… 是圆的周长与直径之比，而 i = √(−1)。这三个常数在数学中极为重要。恒等式里还出现了 0 和 1，于是我们就有了一条公式，用数学中最重要的四种运算和关系——加法、乘法、乘方和相等——把五个最重要的数联系起来。这就是数学家如此喜爱欧拉恒等式的原因。</p>
+<p>可是，它从哪里来，又是什么意思？上面提到 i = √(−1)。这也许让你大吃一惊，因为负数本来不该有平方根。然而，只要我们规定 −1 确实有一个平方根，并把它叫作 i，就可以建立起一整类新的数，称为<strong>复数</strong>。复数的形式是 x + iy，其中 x 和 y 是普通的实数（对复数 i 而言，x = 0，y = 1）。<a href="https://plus.maths.org/content/maths-minute-complex-numbers">这里</a>简要介绍了复数和复数运算。注意，实数也可以当成复数来看。例如，−1 就是 x = −1、y = 0 时的复数。</p>
+<p>正如实数用数轴上的点表示，复数 z 用平面上的点表示。我们把复数 z = x + iy 和坐标为 (x, y) 的点对应起来。</p>
+<figure><img src="images/plus-29.png" width="400" height="332" alt="复数的直角坐标"></figure>
+<p>在这种描述中，我们用的是直角坐标。它告诉你沿水平方向走多远，再沿竖直方向走多远，从而描述点的位置。不过，有时用一支从两条坐标轴的交点出发的箭头来描述点的位置更方便，如下图所示。</p>
+<figure><img src="images/plus-30.png" width="400" height="360" alt="复数的极坐标"></figure>
+<p>要确定这支箭头，需要知道它的长度 r，以及它与 x 轴正方向所成的角 θ（按逆时针方向量取）。这就是这个点的<strong>极坐标</strong>。基础三角学告诉我们（见下图），如果一个点的直角坐标是 (x, y)，极坐标是 (r, θ)，那么</p>
+<div class="eq">x = r cos(θ)</div>
+<p>并且</p>
+<div class="eq">y = r sin(θ)。</div>
+<figure><img src="images/plus-31.png" width="400" height="353" alt="三角函数与坐标"></figure>
+<p>因此，这个点所代表的复数 z，也就是 x + iy，还可以写成</p>
+<div class="eq">z = r (cos(θ) + i sin(θ))。</div>
+<p>关键之处来了。对实数 r 和 θ，恰好有</p>
+<div class="eq">r (cos(θ) + i sin(θ)) = re<sup>iθ</sup>。</div>
+<p>这个等式可以用<strong>幂级数</strong>来证明，详见<a href="https://plus.maths.org/content/beauty-mathematics">这里</a>。指数函数与正弦、余弦这两个三角函数竟以这种方式联系在一起，多么美妙！这意味着任何复数 z 都能写成 re<sup>iθ</sup>，其中 r 是平面上与 z 对应的点到两坐标轴交点的连线长度，θ 是该线与 x 轴正方向所成的角（按逆时针方向量取）。</p>
+<p>现在，欧拉恒等式就一目了然了。复数 e<sup>iπ</sup> = 1 × e<sup>iπ</sup> 所代表的点，与两轴交点相距 1，对应的角为 π。那就是直角坐标为 (−1, 0) 的点，它代表复数 −1。</p>
+<figure><img src="images/plus-32.png" width="400" height="328" alt="单位圆上的欧拉恒等式"></figure>
+<p>把这些合在一起，我们看到</p>
+<div class="eq">e<sup>iπ</sup> = −1，</div>
+<p>这就意味着</p>
+<div class="eq">e<sup>iπ</sup> + 1 = 0。</div>
+<p>这就是欧拉恒等式。</p>
+</article></main>
+<footer>英文原文 · Plus Maths<br><a lang="en" href="https://plus.maths.org/maths-minute-eulers-identity">Maths in a minute: Euler&#x27;s identity</a></footer>
+<script src="../dt.js"></script>
+</body></html>
